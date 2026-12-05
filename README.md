@@ -16,6 +16,7 @@ npm scope; each package family has its own README with full docs.
 | --- | --- |
 | [`groutcho`](packages/groutcho) | Declarative, framework-agnostic routing — URLPattern core with Lit and React bindings (`@diso.io/groutcho`, `-lit`, `-react`) |
 | [`bark`](packages/bark) | Unified observability — logs, timing, and errors as correlated records across browser and Cloudflare Workers (`@diso.io/bark`) |
+| [`hype`](packages/hype) | Signals, `html` templates and custom elements that draw in the page or to a string (`@diso.io/hype`) |
 
 | App | What |
 | --- | --- |

@@ -103,6 +103,12 @@ importers:
         specifier: ^19.2.0
         version: 19.2.8(react@19.2.8)
 
+  packages/hype:
+    devDependencies:
+      happy-dom:
+        specifier: ^21.0.4
+        version: 21.0.4
+
 packages:
 
   '@babel/code-frame@7.29.7':

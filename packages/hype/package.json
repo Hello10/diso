@@ -1,0 +1,50 @@
+{
+	"name": "@diso.io/hype",
+	"version": "1.0.0-beta.0",
+	"description": "Signals, html templates and custom elements that draw in the page or to a string",
+	"license": "MIT",
+	"type": "module",
+	"author": {
+		"name": "Stephen Handley",
+		"email": "stephen@hello10.com",
+		"url": "https://hello10.com"
+	},
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/Hello10/diso.git",
+		"directory": "packages/hype"
+	},
+	"keywords": [
+		"signals",
+		"templates",
+		"web-components",
+		"custom-elements",
+		"static-rendering",
+		"diso"
+	],
+	"sideEffects": false,
+	"files": [
+		"dist"
+	],
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"import": "./dist/index.js"
+		}
+	},
+	"main": "./dist/index.js",
+	"module": "./dist/index.js",
+	"types": "./dist/index.d.ts",
+	"scripts": {
+		"build": "vp pack",
+		"dev": "vp pack --watch",
+		"test": "vp test",
+		"prepublishOnly": "vp run build"
+	},
+	"devDependencies": {
+		"happy-dom": "^21.0.4"
+	},
+	"publishConfig": {
+		"access": "public"
+	}
+}
