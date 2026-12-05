@@ -88,6 +88,21 @@ describe("define", () => {
 		expect(document.body.textContent).toBe("b||2|true|3");
 	});
 
+	it("takes a function as a property when it is wrapped in one", () => {
+		define(
+			"d-callback",
+			{ props: { format: null as null | ((n: number) => string) } },
+			({ format }) => h`<i>${() => format.value?.(2) ?? "none"}</i>`,
+		);
+		const format = (n: number): string => `#${n}`;
+		const template = h`<d-callback .format=${() => format}></d-callback>`;
+		render(template, document.body);
+		expect(document.body.textContent).toBe("#2");
+		expect(renderToString(template)).toBe(
+			"<d-callback ><i>#2</i></d-callback>",
+		);
+	});
+
 	it("keeps a property that was set before the element was defined", () => {
 		document.body.innerHTML = "<d-late></d-late>";
 		const element = document.querySelector("d-late") as HTMLElement & {

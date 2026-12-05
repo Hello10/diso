@@ -63,7 +63,7 @@ html`<p class=${kind}>${() => count.value}</p>`;
 | `name=${value}` | An attribute. `null` or `undefined` removes it. |
 | `name="a ${value} b"` | An attribute made of text and values. |
 | `?name=${value}` | A boolean attribute, present when the value is truthy. |
-| `.name=${value}` | A property of the element. Use it to pass objects to a custom element. |
+| `.name=${value}` | A property of the element. Use it to pass objects to a custom element. To pass a function itself, wrap it: `.name=${() => fn}`. |
 | `@name=${handler}` | An event listener. |
 
 `svg` is the same for a piece of SVG that goes inside an `<svg>`. `nothing` is a

@@ -26,12 +26,14 @@ const ESCAPES: Record<string, string> = {
 const escape = (value: unknown): string =>
 	text(value).replace(/[&<>"]/g, (char) => ESCAPES[char] as string);
 
-/** A value as it is now: a function is called for what it returns. */
+/** A value on a tag as it is now: a function is called for what it returns. */
 const read = (value: unknown): unknown =>
-	typeof value === "function" ? read(value()) : value;
+	typeof value === "function" ? (value as () => unknown)() : value;
 
 function markup(value: unknown): string {
-	const now = read(value);
+	// Content may be a function that returns a function, as the page renderer allows.
+	let now = value;
+	while (typeof now === "function") now = (now as () => unknown)();
 	if (now == null || now === false) return "";
 	if (Array.isArray(now)) return now.map(markup).join("");
 	if (!isTemplate(now)) return escape(now);
