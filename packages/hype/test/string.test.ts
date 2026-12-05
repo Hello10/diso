@@ -10,6 +10,7 @@ import {
 	renderToString,
 	signal,
 	svg,
+	raw,
 } from "../src/index";
 
 // This file runs in Node with no DOM: rendering to a string must not need one.
@@ -17,6 +18,31 @@ import {
 // Under other names so the formatter leaves the templates exactly as written.
 const h = html;
 const c = css;
+
+describe("an attribute written in a template", () => {
+	it("reaches an element's prop as the text it stands for", () => {
+		define(
+			"x-says",
+			{ props: { text: "" } },
+			({ text }) => h`<p>${text.value}</p>`,
+		);
+		expect(
+			renderToString(
+				h`<x-says text="a &quot;b&quot; &amp; c &lt; d &#39;e&#x27;"></x-says>`,
+			),
+		).toContain("<p>a &quot;b&quot; &amp; c &lt; d 'e'</p>");
+	});
+});
+
+describe("raw", () => {
+	it("places a string of markup as it is", () => {
+		const drawing =
+			'<svg viewBox="0 0 10 10"><path d="M0 0L10 10"/><text x=\'1\'>a &amp; b</text></svg>';
+		expect(renderToString(h`<div>${raw(drawing)}</div>`)).toBe(
+			`<div>${drawing}</div>`,
+		);
+	});
+});
 
 describe("renderToString", () => {
 	it("has no DOM to lean on", () => {

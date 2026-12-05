@@ -416,6 +416,18 @@ describe("groutcho", () => {
 				expect(match.url).toBe(showderp);
 			});
 
+			it("should keep a url's fragment", () => {
+				expect(router.go({ url: "/show/derp#part" }).url).toBe(
+					"/show/derp#part",
+				);
+				expect(router.go({ url: "/show/derp?a=1#part" }).url).toBe(
+					"/show/derp?a=1#part",
+				);
+				expect(router.go({ url: "/show/derp#part" }).params).toEqual({
+					title: "derp",
+				});
+			});
+
 			it("should redirect to NotFound for an unmatched url", () => {
 				const match = router.go({ url: "/derp/derp" });
 				expect(match.redirect).toBeTruthy();

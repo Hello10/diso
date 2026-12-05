@@ -102,18 +102,16 @@ export function useSearchParams(): [
 	const store = useRouter();
 	const match = useMatch(store);
 	const params = useMemo(
-		() => new URLSearchParams(match.url.split("?")[1] ?? ""),
+		() => new URL(match.url, "http://x/").searchParams,
 		[match.url],
 	);
 	const setParams = useCallback(
 		(updater: SearchParamsUpdater, options?: GoOptions) => {
-			const current = new URLSearchParams(
-				store.getSnapshot().url.split("?")[1] ?? "",
-			);
-			const next = typeof updater === "function" ? updater(current) : updater;
-			const path = store.getSnapshot().url.split("?")[0] ?? "";
+			const now = new URL(store.getSnapshot().url, "http://x/");
+			const next =
+				typeof updater === "function" ? updater(now.searchParams) : updater;
 			const qs = next.toString();
-			store.go(qs ? `${path}?${qs}` : path, options);
+			store.go(`${now.pathname}${qs ? `?${qs}` : ""}${now.hash}`, options);
 		},
 		[store],
 	);

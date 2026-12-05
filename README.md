@@ -17,10 +17,11 @@ npm scope; each package family has its own README with full docs.
 | [`groutcho`](packages/groutcho) | Declarative routing — `@diso.io/groutcho` for hype, over a framework-agnostic URLPattern core (`-core`) that also has Lit and React bindings (`-lit`, `-react`) |
 | [`bark`](packages/bark) | Unified observability — logs, timing, and errors as correlated records across browser and Cloudflare Workers (`@diso.io/bark`) |
 | [`hype`](packages/hype) | Signals, `html` templates and custom elements that draw in the page or to a string (`@diso.io/hype`) |
+| [`doc`](packages/doc) | Docs sites: a list of pages drawn as a hype app, with Markdown pages, static markup for crawlers and Markdown for programs (`@diso.io/doc`) |
 
 | App | What |
 | --- | --- |
-| [`apps/diso.io`](apps/diso.io) | Docs site for the `@diso.io/*` libraries — each package is a route (`diso.io/groutcho`, `diso.io/bark`); built with hype and groutcho |
+| [`apps/diso.io`](apps/diso.io) | Docs site for the `@diso.io/*` libraries — each package's README is a page (`diso.io/hype`, `diso.io/bark`); built with `@diso.io/doc` |
 | [`apps/diso.mu`](apps/diso.mu) | Placeholder |
 
 ## Develop

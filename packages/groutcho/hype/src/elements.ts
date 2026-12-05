@@ -215,7 +215,7 @@ define(
 			if (!to.includes("/")) {
 				return match.route?.name === to ? activeClass.value : null;
 			}
-			const path = (match.url ?? "").split("?")[0] ?? "";
+			const path = (match.url ?? "").split(/[?#]/)[0] ?? "";
 			const active = activeExact.value
 				? path === to
 				: path === to || path.startsWith(`${to}/`);

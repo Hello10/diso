@@ -91,8 +91,7 @@ export class Route {
 	}
 
 	#matchUrl(input: InputObject): MatchResult | false {
-		const url = input.url as string;
-		const parsed = new URL(url, "http://x/");
+		const parsed = new URL(input.url as string, "http://x/");
 		const groups = matchPath(this.#matcher, parsed.pathname);
 		if (!groups) {
 			return false;
@@ -100,7 +99,9 @@ export class Route {
 		const routeParams = this.#groupParams(groups);
 		const queryParams = searchToParams(parsed.searchParams);
 		const params = { ...routeParams, ...queryParams };
-		return new MatchResult({ route: this, input, params });
+		// The fragment names a place on the page, not a page, so it stays on the url as given.
+		const url = `${this.href(params)}${parsed.hash}`;
+		return new MatchResult({ route: this, input, params, url });
 	}
 
 	// Matches if the name matches and all required (non-optional) params present.

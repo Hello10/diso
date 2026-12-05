@@ -21,6 +21,20 @@ export function svg(
 	return { strings, values, kind: "svg" };
 }
 
+/**
+ * A string of HTML as a template: markup made elsewhere, such as a drawing or
+ * a page written in Markdown. The string is placed as it is, so it must come
+ * from a source that is trusted.
+ */
+export function raw(markup: string): Template {
+	const strings = Object.assign([markup], { raw: [markup] });
+	return {
+		strings: strings as unknown as TemplateStringsArray,
+		values: [],
+		kind: "html",
+	};
+}
+
 /** A value that draws nothing. */
 export const nothing = null;
 
@@ -82,10 +96,15 @@ const ENTITIES: Record<string, string> = {
 	quot: '"',
 	apos: "'",
 };
+/** Text as written in markup, as the text it stands for: the five named references and the numbered ones. */
 const decode = (text: string): string =>
 	text.replace(
-		/&(amp|lt|gt|quot|apos|#39);/g,
-		(_, name: string) => ENTITIES[name] ?? "'",
+		/&(?:#(\d+)|#x([\da-f]+)|(amp|lt|gt|quot|apos));/gi,
+		(_, decimal?: string, hex?: string, name?: string) => {
+			if (decimal) return String.fromCodePoint(Number(decimal));
+			if (hex) return String.fromCodePoint(Number.parseInt(hex, 16));
+			return ENTITIES[(name as string).toLowerCase()] as string;
+		},
 	);
 
 type State =
