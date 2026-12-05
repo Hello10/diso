@@ -16,4 +16,4 @@ export {
 	signal,
 } from "./signals";
 export { renderToString } from "./string";
-export { html, nothing, svg, type Template } from "./template";
+export { html, nothing, svg, type Template, raw } from "./template";

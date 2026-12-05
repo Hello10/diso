@@ -67,7 +67,9 @@ html`<p class=${kind}>${() => count.value}</p>`;
 | `@name=${handler}` | An event listener. |
 
 `svg` is the same for a piece of SVG that goes inside an `<svg>`. `nothing` is a
-value that draws nothing.
+value that draws nothing. `raw(text)` is a string of HTML as a template,
+for markup made elsewhere; the string is placed as it is, so it must come from
+a source that is trusted.
 
 A function that returns a template rebuilds that piece each time it reruns. Keep
 state such as a text input out of pieces that rebuild, by having the function

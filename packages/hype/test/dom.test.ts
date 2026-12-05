@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { beforeEach, describe, expect, it } from "vite-plus/test";
 
-import { html, nothing, render, signal, svg } from "../src/index";
+import { html, nothing, render, signal, svg, raw } from "../src/index";
 
 // Under another name so the formatter leaves the templates exactly as written.
 const h = html;
@@ -14,6 +14,18 @@ beforeEach(() => {
 });
 /** What is drawn, without the comments that mark where values go. */
 const drawn = (): string => root.innerHTML.replace(/<!--.*?-->/g, "");
+
+describe("raw", () => {
+	it("draws a string of markup as elements, and again when it changes", async () => {
+		const markup = signal('<svg viewBox="0 0 1 1"><path d="M0 0"/></svg>');
+		render(h`<div>${() => raw(markup.value)}</div>`, root);
+		const path = root.querySelector("path");
+		expect(path?.namespaceURI).toBe("http://www.w3.org/2000/svg");
+		markup.value = "<b>bold</b>";
+		await settled();
+		expect(drawn()).toBe("<div><b>bold</b></div>");
+	});
+});
 
 describe("render", () => {
 	it("draws content, nested templates and lists", () => {
