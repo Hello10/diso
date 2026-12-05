@@ -1,7 +1,7 @@
 {
 	"name": "diso-io",
 	"version": "0.0.0",
-	"description": "diso.io — docs site for the @diso.io/* libraries (built with groutcho)",
+	"description": "diso.io \u2014 docs site for the @diso.io/* libraries (built with hype and groutcho)",
 	"private": true,
 	"type": "module",
 	"scripts": {
@@ -10,8 +10,7 @@
 		"preview": "vp preview"
 	},
 	"dependencies": {
-		"@diso.io/groutcho-lit": "workspace:*",
-		"@lit/context": "^1.1.6",
-		"lit": "^3.3.1"
+		"@diso.io/groutcho": "workspace:*",
+		"@diso.io/hype": "workspace:*"
 	}
 }

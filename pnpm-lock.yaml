@@ -38,15 +38,12 @@ importers:
 
   apps/diso.io:
     dependencies:
-      '@diso.io/groutcho-lit':
+      '@diso.io/groutcho':
         specifier: workspace:*
-        version: link:../../packages/groutcho/lit
-      '@lit/context':
-        specifier: ^1.1.6
-        version: 1.1.6
-      lit:
-        specifier: ^3.3.1
-        version: 3.3.3
+        version: link:../../packages/groutcho/hype
+      '@diso.io/hype':
+        specifier: workspace:*
+        version: link:../../packages/hype
 
   apps/diso.mu: {}
 
@@ -62,9 +59,22 @@ importers:
         specifier: ^10.1.0
         version: 10.1.0
 
+  packages/groutcho/hype:
+    dependencies:
+      '@diso.io/groutcho-core':
+        specifier: workspace:*
+        version: link:../core
+    devDependencies:
+      '@diso.io/hype':
+        specifier: workspace:*
+        version: link:../../hype
+      happy-dom:
+        specifier: ^21.0.4
+        version: 21.0.4
+
   packages/groutcho/lit:
     dependencies:
-      '@diso.io/groutcho':
+      '@diso.io/groutcho-core':
         specifier: workspace:*
         version: link:../core
     devDependencies:
@@ -80,7 +90,7 @@ importers:
 
   packages/groutcho/react:
     dependencies:
-      '@diso.io/groutcho':
+      '@diso.io/groutcho-core':
         specifier: workspace:*
         version: link:../core
     devDependencies:
@@ -1500,10 +1510,12 @@ packages:
   yuku-core@0.19.0:
     resolution: {integrity: sha512-kYK9e1XdfirNhkipzW0wmMcSWcVF/CWnuugodfVYRCUwvoBefweL9HzB96OiKEhsx78V5WbUxbJqlizMX869Qg==}
     engines: {node: '>=14.18.0'}
+    deprecated: 'Yuku is now one package with one core. Use "yuku" instead: https://yuku.fyi/javascript/. Existing installs keep working but get no more fixes.'
 
   yuku-parser@0.19.0:
     resolution: {integrity: sha512-XrBh9ZiQK5mJVRxZBAvD6LwRyAYrK3MFtH3+onyuxFL5hFD44EC3QOmIC1FjTj6H2MMwq46/NAI+NZxLZPZgxg==}
     engines: {node: '>=14.18.0'}
+    deprecated: 'Yuku is now one package with one core. Use "yuku" instead: https://yuku.fyi/javascript/. Existing installs keep working but get no more fixes.'
 
 snapshots:
 

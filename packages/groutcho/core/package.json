@@ -1,5 +1,5 @@
 {
-	"name": "@diso.io/groutcho",
+	"name": "@diso.io/groutcho-core",
 	"version": "1.0.0-beta.1",
 	"description": "Declarative, framework-agnostic router with a URLPattern matching core and pluggable history",
 	"license": "MIT",

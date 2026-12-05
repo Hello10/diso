@@ -1,7 +1,8 @@
 # @diso.io/groutcho-lit
 
-[Lit](https://lit.dev) bindings for [`groutcho`](../core): a `ReactiveController`,
-a `@lit/context` context, and `<groutcho-outlet>` / `<groutcho-link>` elements.
+[Lit](https://lit.dev) bindings for [`groutcho-core`](../core): a
+`ReactiveController`, a `@lit/context` context, and `<diso-outlet>` /
+`<diso-link>` elements. Use it to route a Lit app without the rest of diso.
 
 ```bash
 npm install @diso.io/groutcho-lit lit @lit/context
@@ -18,10 +19,10 @@ class MyApp extends LitElement {
     const { match } = this.router;
     return html`
       <nav>
-        <groutcho-link .store=${this.router.store} to="Home">Home</groutcho-link>
-        <groutcho-link .store=${this.router.store} to="/show/hi">Show</groutcho-link>
+        <diso-link .store=${this.router.store} to="Home">Home</diso-link>
+        <diso-link .store=${this.router.store} to="/show/hi">Show</diso-link>
       </nav>
-      <groutcho-outlet .store=${this.router.store}></groutcho-outlet>
+      <diso-outlet .store=${this.router.store}></diso-outlet>
     `;
   }
 }
@@ -30,10 +31,10 @@ class MyApp extends LitElement {
 - **`RouterController`** — binds an element to a store (or a config), re-rendering
   on navigation. Exposes `.match` and `.go`.
 - **`routerContext`** — provide one store, consume it in nested elements.
-- **`<groutcho-outlet>`** — renders `match.route.page` (called as
+- **`<diso-outlet>`** — renders `match.route.page` (called as
   `(match) => TemplateResult` when it's a function; override with `.renderPage`).
-- **`<groutcho-link>`** — an `<a>` that navigates via the router; modifier/middle
+- **`<diso-link>`** — an `<a>` that navigates via the router; modifier/middle
   clicks fall through.
 
-Re-exports the `groutcho` core for a single import surface. See the
+Re-exports `groutcho-core` for a single import surface. See the
 [groutcho family README](../README.md).

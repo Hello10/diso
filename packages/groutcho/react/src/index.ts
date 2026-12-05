@@ -19,7 +19,7 @@ export type {
 	StoreListener,
 	TitleListener,
 	TitleValue,
-} from "@diso.io/groutcho";
+} from "@diso.io/groutcho-core";
 // Re-export the core so React consumers have a single import surface.
 export {
 	createBrowserHistory,
@@ -28,7 +28,7 @@ export {
 	MatchResult,
 	Route,
 	Router,
-} from "@diso.io/groutcho";
+} from "@diso.io/groutcho-core";
 export { RouterContext } from "./context";
 export {
 	type SearchParamsUpdater,

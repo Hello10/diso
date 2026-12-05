@@ -7,8 +7,8 @@ import type {
 	RouterStore,
 	RouterStoreConfig,
 	TitleListener,
-} from "@diso.io/groutcho";
-import { createRouter } from "@diso.io/groutcho";
+} from "@diso.io/groutcho-core";
+import { createRouter } from "@diso.io/groutcho-core";
 import type { ReactiveController, ReactiveControllerHost } from "lit";
 
 export type ScrollBehavior =

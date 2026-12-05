@@ -1,4 +1,4 @@
-import type { Input, Params } from "@diso.io/groutcho";
+import type { Input, Params } from "@diso.io/groutcho-core";
 import type { AnchorHTMLAttributes, MouseEvent, ReactNode } from "react";
 
 import { useRouter } from "./hooks";

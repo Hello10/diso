@@ -41,7 +41,7 @@
 		"prepublishOnly": "vp run build"
 	},
 	"dependencies": {
-		"@diso.io/groutcho": "workspace:*"
+		"@diso.io/groutcho-core": "workspace:*"
 	},
 	"peerDependencies": {
 		"react": ">=18.0.0"

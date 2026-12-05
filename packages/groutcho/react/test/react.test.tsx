@@ -2,7 +2,7 @@ import {
 	createMemoryHistory,
 	type RedirectTest,
 	type RouteConfig,
-} from "@diso.io/groutcho";
+} from "@diso.io/groutcho-core";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { useState } from "react";
