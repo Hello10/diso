@@ -85,7 +85,7 @@ function walkLayouts(
 	inner: unknown,
 	match: MatchResult,
 ): unknown {
-	const layout = route?.layout as RouteConfig["layout"] | undefined;
+	const layout = route?.layout as RouteConfig["layout"];
 	if (!layout) return inner;
 	const chain = Array.isArray(layout) ? layout : [layout];
 	// Outermost first: fold right so index 0 wraps everything else. Layouts are
@@ -122,8 +122,7 @@ export class DisoOutlet extends RouterElement {
 		// If the current match carries an error, render the route's or the
 		// store's errorPage instead of the page.
 		if (match.error) {
-			const errPage =
-				(match.route?.errorPage as Component | undefined) ?? router.errorPage;
+			const errPage = (match.route?.errorPage as Component) ?? router.errorPage;
 			if (errPage) return callPage(errPage, match);
 		}
 		if (this.renderPage) {
@@ -137,8 +136,7 @@ export class DisoOutlet extends RouterElement {
 				message: error instanceof Error ? error.message : String(error),
 				cause: error,
 			});
-			const errPage =
-				(match.route?.errorPage as Component | undefined) ?? router.errorPage;
+			const errPage = (match.route?.errorPage as Component) ?? router.errorPage;
 			return errPage ? callPage(errPage, match) : nothing;
 		}
 	}

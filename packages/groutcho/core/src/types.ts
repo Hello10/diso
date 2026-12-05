@@ -90,7 +90,7 @@ export interface RouteConfig {
 	 * Sibling routes sharing the same layout component identity get instance
 	 * persistence via the adapter's reconciliation.
 	 */
-	layout?: Component | Component[];
+	layout?: Component;
 	/** Per-route error UI. Adapters render this when the page render throws. */
 	errorPage?: Component;
 	/** Arbitrary route metadata (e.g. `session`, `role`) readable by redirects. */

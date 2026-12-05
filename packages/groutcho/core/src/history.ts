@@ -154,7 +154,7 @@ export interface RouterStore {
 	readonly router: Router;
 	readonly history: History;
 	/** Fallback error UI (from config). Adapters use this when a route has no `errorPage`. */
-	readonly errorPage: Component | undefined;
+	readonly errorPage: Component;
 	/** Match without navigating. */
 	match(input: Input): MatchResult;
 	/**
@@ -166,9 +166,9 @@ export interface RouterStore {
 	/** Shortcut for `router.get(name)` — look up a route by name. */
 	get(name: string): Route;
 	/** Current resolved match for the location. */
-	getSnapshot(): MatchResult;
+	getSnapshot: () => MatchResult;
 	/** Subscribe to snapshot changes. Returns an unsubscribe. */
-	subscribe(listener: StoreListener): () => void;
+	subscribe: (listener: StoreListener) => () => void;
 	/**
 	 * Subscribe to nav events. Fires with `(prev, current)` after each
 	 * successful navigation. Returns an unsubscribe.
