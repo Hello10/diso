@@ -151,16 +151,11 @@ preserved (the v3 behavioral suite still passes), but:
 - **New package names**: `groutcho` → `@diso.io/groutcho-core`,
   `groutcho-react` → `@diso.io/groutcho-react`; `@diso.io/groutcho-lit` is new.
 
-## `@diso.io/groutcho` 1.x → 2.x
+## `@diso.io/groutcho` after `1.0.0-beta.0`
 
-In 1.x, `@diso.io/groutcho` was the core. From `2.0.0-beta.0` it is the hype
-binding, and the core is `@diso.io/groutcho-core`. Code that
-imported the core from `@diso.io/groutcho` changes only the package name.
-- **`URLPattern`** replaces `path-to-regexp`. `:param`, `:param?`, repeated path
-  params (`:p+` / `:p*`), and query handling all behave as before.
-- **Browser/history glue moved into the core** (`createRouter` /
-  `createBrowserHistory`) instead of living in the React hook.
-- React binding requires **React 18+** and uses `useSyncExternalStore`.
+In `1.0.0-beta.0`, `@diso.io/groutcho` was the core. From `1.0.0-beta.1` it is
+the hype binding, and the core is `@diso.io/groutcho-core`. Code that imported
+the core from `@diso.io/groutcho` changes only the package name.
 
 See the [monorepo README](../../README.md) for the workspace, develop, and
 release flow.

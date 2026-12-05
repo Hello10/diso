@@ -1,6 +1,6 @@
 {
 	"name": "@diso.io/groutcho",
-	"version": "2.0.0-beta.0",
+	"version": "1.0.0-beta.1",
 	"description": "Routing for hype \u2014 the groutcho router as signals, with outlet and link elements",
 	"license": "MIT",
 	"type": "module",
