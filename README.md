@@ -56,7 +56,7 @@ Libraries version and publish together per family via **pnpm** (which rewrites
 ```bash
 pnpm version:beta    # bump prerelease across packages
 pnpm publish:beta    # verify (build + typecheck + lint + test), publish @beta
-pnpm publish:latest  # verify, publish @latest (stable)
+pnpm publish:stable  # verify, publish @latest (stable)
 ```
 
 Betas are opt-in for consumers: `npm install @diso.io/<pkg>@beta`.

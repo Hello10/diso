@@ -23,7 +23,7 @@
 		"version:patch": "pnpm --filter \"./packages/**\" exec npm version patch --no-git-tag-version",
 		"version:minor": "pnpm --filter \"./packages/**\" exec npm version minor --no-git-tag-version",
 		"publish:beta": "pnpm verify && pnpm --filter \"./packages/**\" publish --tag beta --no-git-checks",
-		"publish:latest": "pnpm verify && pnpm --filter \"./packages/**\" publish --no-git-checks",
+		"publish:stable": "pnpm verify && pnpm --filter \"./packages/**\" publish --no-git-checks",
 		"clean": "pnpm -r exec rm -rf dist node_modules && rm -rf node_modules",
 		"prepare": "vp config"
 	},
