@@ -241,7 +241,7 @@ export class DisoNavLink extends DisoLink {
 	private isActive(match: MatchResult): boolean {
 		if (!this.to) return false;
 		if (this.to.includes("/")) {
-			const path = (match.url ?? "").split("?")[0] ?? "";
+			const path = (match.url ?? "").split(/[?#]/)[0] ?? "";
 			return this.activeExact
 				? path === this.to
 				: path === this.to || path.startsWith(`${this.to}/`);

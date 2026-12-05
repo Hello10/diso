@@ -23,7 +23,7 @@ function computeActive(
 	if (!to) return false;
 	if (to.includes("/")) {
 		// Path-shaped `to`.
-		const path = currentUrl.split("?")[0] ?? currentUrl;
+		const path = currentUrl.split(/[?#]/)[0] ?? currentUrl;
 		return exact ? path === to : path === to || path.startsWith(`${to}/`);
 	}
 	// Route-name `to`.
