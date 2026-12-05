@@ -153,8 +153,8 @@ preserved (the v3 behavioral suite still passes), but:
 
 ## `@diso.io/groutcho` 1.x → 2.x
 
-Up to `1.0.0-beta.1`, `@diso.io/groutcho` was the core. From `2.0.0-beta.0` it
-is the hype binding, and the core is `@diso.io/groutcho-core`. Code that
+In 1.x, `@diso.io/groutcho` was the core. From `2.0.0-beta.0` it is the hype
+binding, and the core is `@diso.io/groutcho-core`. Code that
 imported the core from `@diso.io/groutcho` changes only the package name.
 - **`URLPattern`** replaces `path-to-regexp`. `:param`, `:param?`, repeated path
   params (`:p+` / `:p*`), and query handling all behave as before.
