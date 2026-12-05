@@ -444,7 +444,7 @@ describe("groutcho", () => {
 				Show: {
 					pattern: "/show/:title",
 					page: null,
-					title: (m) => `Show: ${m.params.title}`,
+					title: (m) => `Show: ${String(m.params.title)}`,
 				},
 				Bare: { pattern: "/bare", page: null },
 				NotFound: { pattern: "/404", page: null, title: "Not Found" },

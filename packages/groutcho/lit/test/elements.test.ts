@@ -24,7 +24,7 @@ const routes: Record<string, RouteConfig> = {
 	Show: {
 		pattern: "/show/:title",
 		page: (m: MatchResult) => html`<div id="show">${m.params.title}</div>`,
-		title: (m) => `Show: ${m.params.title}`,
+		title: (m) => `Show: ${String(m.params.title)}`,
 	},
 };
 

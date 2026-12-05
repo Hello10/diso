@@ -27,7 +27,7 @@ const routes: Record<string, RouteConfig> = {
 	Show: {
 		pattern: "/show/:title",
 		page: "Show",
-		title: (m) => `Show: ${m.params.title}`,
+		title: (m) => `Show: ${String(m.params.title)}`,
 	},
 	Signin: { pattern: "/signin", page: "Signin", session: false },
 	Dashboard: { pattern: "/dashboard", page: "Dashboard", session: true },

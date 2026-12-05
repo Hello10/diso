@@ -75,7 +75,7 @@ function RenderProp({
 
 interface ErrorBoundaryProps {
 	store: RouterStore;
-	fallback: Component | undefined;
+	fallback: Component;
 	children: ReactNode;
 	/** Reset key: when this changes the boundary re-tries rendering children. */
 	resetKey: unknown;
@@ -120,7 +120,7 @@ class PageErrorBoundary extends ReactComponent<
 }
 
 function normalizeLayouts(
-	layout: RouteConfig["layout"] | undefined,
+	layout: RouteConfig["layout"],
 ): ComponentType<{ children?: ReactNode }>[] {
 	if (!layout) return [];
 	const arr = Array.isArray(layout) ? layout : [layout];
@@ -151,7 +151,7 @@ function renderMatch(match: MatchResult): ReactNode {
  */
 function MatchRenderer({ store }: { store: RouterStore }): ReactNode {
 	const match = useMatch(store);
-	const routeErrorPage = match.route?.errorPage as Component | undefined;
+	const routeErrorPage = match.route?.errorPage as Component;
 	return (
 		<PageErrorBoundary
 			store={store}
