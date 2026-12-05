@@ -1,0 +1,345 @@
+/*
+ * The look of <diso-docs>. A site changes it by setting the --docs-* values
+ * on :root, or by writing its own rules after this file.
+ */
+
+:root {
+	color-scheme: light dark;
+	--docs-text: light-dark(#16161a, #ececf1);
+	--docs-quiet: light-dark(#5c5c66, #a0a0ab);
+	--docs-background: light-dark(#fcfcfd, #131316);
+	--docs-surface: light-dark(#f2f2f5, #1d1d22);
+	--docs-line: light-dark(#e3e3e8, #2c2c33);
+	--docs-accent: light-dark(#4a2fe0, #a394ff);
+	--docs-code-text: light-dark(#16161a, #ececf1);
+	--docs-font: system-ui, sans-serif;
+	--docs-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+	--docs-header: 3.25rem;
+	--docs-width: 46rem;
+}
+
+html {
+	scroll-padding-top: calc(var(--docs-header) + 1rem);
+}
+
+body {
+	margin: 0;
+}
+
+diso-docs {
+	display: block;
+	min-height: 100vh;
+	color: var(--docs-text);
+	background: var(--docs-background);
+	font: 16px/1.65 var(--docs-font);
+}
+
+diso-docs a {
+	color: var(--docs-accent);
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.15em;
+}
+
+.docs-header {
+	position: sticky;
+	top: 0;
+	z-index: 1;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1.5rem;
+	box-sizing: border-box;
+	height: var(--docs-header);
+	padding: 0 1.5rem;
+	border-bottom: 1px solid var(--docs-line);
+	background: var(--docs-background);
+}
+
+.docs-header .docs-title {
+	color: var(--docs-text);
+	font-weight: 700;
+	text-decoration: none;
+}
+
+.docs-header nav {
+	display: flex;
+	gap: 1.25rem;
+	font-size: 0.9rem;
+}
+
+.docs-header nav a {
+	color: var(--docs-quiet);
+	text-decoration: none;
+}
+
+.docs-search {
+	position: relative;
+	flex: 0 1 18rem;
+	margin-left: auto;
+}
+
+.docs-search input {
+	box-sizing: border-box;
+	width: 100%;
+	padding: 0.35rem 0.7rem;
+	border: 1px solid var(--docs-line);
+	border-radius: 6px;
+	background: var(--docs-surface);
+	color: var(--docs-text);
+	font: inherit;
+	font-size: 0.875rem;
+}
+
+.docs-results {
+	position: absolute;
+	top: calc(100% + 0.4rem);
+	right: 0;
+	box-sizing: border-box;
+	width: min(28rem, 90vw);
+	max-height: 70vh;
+	margin: 0;
+	padding: 0.35rem;
+	overflow-y: auto;
+	border: 1px solid var(--docs-line);
+	border-radius: 8px;
+	background: var(--docs-background);
+	box-shadow: 0 8px 24px rgb(0 0 0 / 0.15);
+	color: var(--docs-quiet);
+	font-size: 0.875rem;
+	list-style: none;
+}
+
+p.docs-results {
+	padding: 0.6rem 0.8rem;
+}
+
+.docs-results a {
+	display: block;
+	padding: 0.45rem 0.6rem;
+	border-radius: 5px;
+	color: var(--docs-text);
+	text-decoration: none;
+}
+
+.docs-results a:hover,
+.docs-results a:focus {
+	background: var(--docs-surface);
+}
+
+.docs-results span {
+	color: var(--docs-quiet);
+}
+
+.docs-results span::before {
+	content: " › ";
+}
+
+.docs-results small {
+	display: block;
+	overflow: hidden;
+	color: var(--docs-quiet);
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.docs-body {
+	display: grid;
+	grid-template-columns: 15rem minmax(0, 1fr) 14rem;
+	align-items: start;
+	max-width: 90rem;
+	margin: 0 auto;
+}
+
+.docs-nav,
+.docs-headings {
+	position: sticky;
+	top: var(--docs-header);
+	box-sizing: border-box;
+	max-height: calc(100vh - var(--docs-header));
+	overflow-y: auto;
+	padding: 1.5rem;
+	font-size: 0.9rem;
+}
+
+.docs-nav h2,
+.docs-headings h2 {
+	margin: 1.25rem 0 0.4rem;
+	color: var(--docs-quiet);
+	font-size: 0.75rem;
+	font-weight: 600;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+}
+
+.docs-nav > :first-child,
+.docs-headings > :first-child {
+	margin-top: 0;
+}
+
+.docs-nav ul,
+.docs-headings ul {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.docs-nav a,
+.docs-headings a {
+	display: block;
+	padding: 0.2rem 0;
+	color: var(--docs-quiet);
+	text-decoration: none;
+}
+
+.docs-nav a:hover,
+.docs-headings a:hover {
+	color: var(--docs-text);
+}
+
+.docs-nav a[aria-current="page"] {
+	color: var(--docs-accent);
+	font-weight: 600;
+}
+
+.docs-headings .level-3 {
+	padding-left: 0.9rem;
+}
+
+.docs-page {
+	min-width: 0;
+	padding: 2rem 2.5rem 5rem;
+}
+
+.docs-page article {
+	max-width: var(--docs-width);
+	margin: 0 auto;
+}
+
+.docs-markdown {
+	max-width: var(--docs-width);
+	margin: 3rem auto 0;
+	padding-top: 1rem;
+	border-top: 1px solid var(--docs-line);
+	font-size: 0.85rem;
+}
+
+.docs-markdown a {
+	color: var(--docs-quiet);
+}
+
+.docs-body.wide {
+	display: block;
+	max-width: none;
+}
+
+.docs-body.wide > .docs-nav,
+.docs-body.wide > .docs-headings {
+	display: none;
+}
+
+.docs-body.wide > .docs-page {
+	padding: 0;
+}
+
+.docs-body.wide article {
+	max-width: none;
+}
+
+.docs-page h1 {
+	margin: 0 0 1rem;
+	font-size: 2rem;
+	line-height: 1.2;
+}
+
+.docs-page h2 {
+	margin: 2.5rem 0 0.75rem;
+	padding-top: 1.5rem;
+	border-top: 1px solid var(--docs-line);
+	font-size: 1.4rem;
+	line-height: 1.3;
+}
+
+.docs-page h3 {
+	margin: 1.75rem 0 0.5rem;
+	font-size: 1.1rem;
+}
+
+.docs-page img {
+	max-width: 100%;
+}
+
+.docs-page code {
+	padding: 0.1em 0.3em;
+	border-radius: 4px;
+	background: var(--docs-surface);
+	color: var(--docs-code-text);
+	font: 0.875em var(--docs-mono);
+}
+
+.docs-page pre {
+	overflow-x: auto;
+	padding: 1rem 1.1rem;
+	border: 1px solid var(--docs-line);
+	border-radius: 8px;
+	background: var(--docs-surface);
+	line-height: 1.5;
+	tab-size: 2;
+}
+
+.docs-page pre code {
+	padding: 0;
+	background: none;
+	font-size: 0.85rem;
+}
+
+.docs-page table {
+	display: block;
+	overflow-x: auto;
+	border-collapse: collapse;
+	font-size: 0.925rem;
+}
+
+.docs-page th,
+.docs-page td {
+	padding: 0.45rem 0.75rem;
+	border: 1px solid var(--docs-line);
+	text-align: left;
+	vertical-align: top;
+}
+
+.docs-page th {
+	background: var(--docs-surface);
+}
+
+.docs-page blockquote {
+	margin: 1rem 0;
+	padding: 0.1rem 1rem;
+	border-left: 3px solid var(--docs-line);
+	color: var(--docs-quiet);
+}
+
+@media (max-width: 70rem) {
+	.docs-body {
+		grid-template-columns: 15rem minmax(0, 1fr);
+	}
+
+	.docs-headings {
+		display: none;
+	}
+}
+
+@media (max-width: 48rem) {
+	.docs-body {
+		display: block;
+	}
+
+	.docs-nav {
+		position: static;
+		max-height: none;
+		border-bottom: 1px solid var(--docs-line);
+	}
+
+	.docs-page {
+		padding: 1.5rem 1.25rem 4rem;
+	}
+}

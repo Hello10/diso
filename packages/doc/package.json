@@ -1,0 +1,74 @@
+{
+	"name": "@diso.io/doc",
+	"version": "1.0.0-beta.2",
+	"description": "Docs sites for libraries: a list of pages drawn as a hype app, with Markdown pages and static markup for crawlers",
+	"license": "MIT",
+	"type": "module",
+	"author": {
+		"name": "Stephen Handley",
+		"email": "stephen@hello10.com",
+		"url": "https://hello10.com"
+	},
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/Hello10/diso.git",
+		"directory": "packages/doc"
+	},
+	"keywords": [
+		"docs",
+		"documentation",
+		"markdown",
+		"static-rendering",
+		"hype",
+		"diso"
+	],
+	"sideEffects": [
+		"*.css"
+	],
+	"files": [
+		"dist",
+		"markdown.d.ts",
+		"style.css"
+	],
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"import": "./dist/index.js"
+		},
+		"./vite": {
+			"types": "./dist/vite.d.ts",
+			"import": "./dist/vite.js"
+		},
+		"./markdown": {
+			"types": "./markdown.d.ts"
+		},
+		"./style.css": "./style.css"
+	},
+	"main": "./dist/index.js",
+	"module": "./dist/index.js",
+	"types": "./dist/index.d.ts",
+	"scripts": {
+		"build": "vp pack",
+		"dev": "vp pack --watch",
+		"test": "vp test",
+		"prepublishOnly": "vp run build"
+	},
+	"dependencies": {
+		"@types/markdown-it": "^14.1.2",
+		"markdown-it": "^14.1.0"
+	},
+	"peerDependencies": {
+		"@diso.io/groutcho": "workspace:^",
+		"@diso.io/hype": "workspace:^",
+		"vite": "*"
+	},
+	"devDependencies": {
+		"@diso.io/groutcho": "workspace:*",
+		"@diso.io/hype": "workspace:*",
+		"happy-dom": "^21.0.4",
+		"vite": "catalog:"
+	},
+	"publishConfig": {
+		"access": "public"
+	}
+}
