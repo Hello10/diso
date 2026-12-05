@@ -6,7 +6,7 @@ import type {
 	Route,
 	RouteConfig,
 	RouterStore,
-} from "@diso.io/groutcho";
+} from "@diso.io/groutcho-core";
 import { consume } from "@lit/context";
 import { html, LitElement, nothing, type TemplateResult } from "lit";
 import { customElement, property } from "lit/decorators.js";

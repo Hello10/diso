@@ -5,8 +5,8 @@ import type {
 	RedirectTest,
 	RouteConfig,
 	RouterStore,
-} from "@diso.io/groutcho";
-import { createRouter } from "@diso.io/groutcho";
+} from "@diso.io/groutcho-core";
+import { createRouter } from "@diso.io/groutcho-core";
 import {
 	type ComponentType,
 	createElement,

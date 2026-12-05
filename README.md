@@ -14,13 +14,13 @@ npm scope; each package family has its own README with full docs.
 
 | Package | What |
 | --- | --- |
-| [`groutcho`](packages/groutcho) | Declarative, framework-agnostic routing — URLPattern core with Lit and React bindings (`@diso.io/groutcho`, `-lit`, `-react`) |
+| [`groutcho`](packages/groutcho) | Declarative routing — `@diso.io/groutcho` for hype, over a framework-agnostic URLPattern core (`-core`) that also has Lit and React bindings (`-lit`, `-react`) |
 | [`bark`](packages/bark) | Unified observability — logs, timing, and errors as correlated records across browser and Cloudflare Workers (`@diso.io/bark`) |
 | [`hype`](packages/hype) | Signals, `html` templates and custom elements that draw in the page or to a string (`@diso.io/hype`) |
 
 | App | What |
 | --- | --- |
-| [`apps/diso.io`](apps/diso.io) | Docs site for the `@diso.io/*` libraries — each package is a route (`diso.io/groutcho`, `diso.io/bark`); built with groutcho itself |
+| [`apps/diso.io`](apps/diso.io) | Docs site for the `@diso.io/*` libraries — each package is a route (`diso.io/groutcho`, `diso.io/bark`); built with hype and groutcho |
 | [`apps/diso.mu`](apps/diso.mu) | Placeholder |
 
 ## Develop
@@ -37,7 +37,7 @@ vp run verify       # build + test + check (the release gate)
 ```
 
 Run `vp run build` once on a fresh clone before `vp check` or committing: the
-lit and react packages resolve `@diso.io/groutcho` through its `dist`, so type
+groutcho packages resolve `@diso.io/groutcho-core` through its `dist`, so type
 checking (and the pre-commit hook) fails until it exists.
 
 Stack: pnpm workspaces · [Turborepo](https://turborepo.dev) task graph/caching ·

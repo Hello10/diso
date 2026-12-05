@@ -3,7 +3,7 @@ import {
 	createRouter,
 	type MatchResult,
 	type RouteConfig,
-} from "@diso.io/groutcho";
+} from "@diso.io/groutcho-core";
 import { html, LitElement } from "lit";
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 

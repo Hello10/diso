@@ -1,6 +1,6 @@
 # @diso.io/groutcho-react
 
-[React](https://react.dev) bindings for [`groutcho`](../core): hooks, a provider,
+[React](https://react.dev) bindings for [`groutcho-core`](../core): hooks, a provider,
 and a `Link`. Built on `useSyncExternalStore` (React 18+).
 
 ```bash
@@ -34,5 +34,5 @@ function Outlet() {
 - **`Link`** — an `<a>` that navigates via the router; modifier/middle clicks
   fall through.
 
-Re-exports the `groutcho` core for a single import surface. See the
+Re-exports `groutcho-core` for a single import surface. See the
 [groutcho family README](../README.md).

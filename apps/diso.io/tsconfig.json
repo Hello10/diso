@@ -1,8 +1,6 @@
 {
 	"extends": "../../tsconfig.base.json",
 	"compilerOptions": {
-		"experimentalDecorators": true,
-		"useDefineForClassFields": false,
 		"noEmit": true
 	},
 	"include": ["src", "vite.config.ts"]

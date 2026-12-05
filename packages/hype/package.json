@@ -1,6 +1,6 @@
 {
 	"name": "@diso.io/hype",
-	"version": "1.0.0-beta.0",
+	"version": "1.0.0-beta.1",
 	"description": "Signals, html templates and custom elements that draw in the page or to a string",
 	"license": "MIT",
 	"type": "module",

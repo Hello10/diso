@@ -8,8 +8,8 @@ import type {
 	RouteError,
 	RouterStore,
 	RouterStoreConfig,
-} from "@diso.io/groutcho";
-import { createRouter } from "@diso.io/groutcho";
+} from "@diso.io/groutcho-core";
+import { createRouter } from "@diso.io/groutcho-core";
 import {
 	useCallback,
 	useContext,

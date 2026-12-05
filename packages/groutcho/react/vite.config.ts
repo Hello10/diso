@@ -12,6 +12,11 @@ export default defineConfig({
 		target: "es2022",
 		// Keep dist/index.js and dist/index.d.ts, which package.json exports.
 		fixedExtension: false,
-		external: ["react", "react-dom", "react/jsx-runtime", "@diso.io/groutcho"],
+		external: [
+			"react",
+			"react-dom",
+			"react/jsx-runtime",
+			"@diso.io/groutcho-core",
+		],
 	},
 });
