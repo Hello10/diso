@@ -39,6 +39,10 @@
 			"types": "./dist/vite.d.ts",
 			"import": "./dist/vite.js"
 		},
+		"./reference": {
+			"types": "./dist/reference.d.ts",
+			"import": "./dist/reference.js"
+		},
 		"./markdown": {
 			"types": "./markdown.d.ts"
 		},

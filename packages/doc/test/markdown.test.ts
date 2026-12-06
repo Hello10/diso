@@ -26,9 +26,11 @@ describe("readMarkdown", () => {
 			{ level: 2, text: "One two", id: "one-two" },
 			{ level: 3, text: "code here", id: "code-here" },
 		]);
-		expect(page.markup[0]).toContain('<h2 id="one-two">One two</h2>');
-		expect(page.markup[0]).toContain('<h4 id="deep">Deep</h4>');
-		expect(page.markup[0]).toContain("<h1>T</h1>");
+		expect(page.markup[1]).toContain('<h2 id="one-two">One two</h2>');
+		expect(page.markup[1]).toContain('<h4 id="deep">Deep</h4>');
+		// The site writes the top heading, so its own text is cut out.
+		expect(page.markup[0]).toBe("<h1>");
+		expect(page.slots).toEqual(["heading"]);
 	});
 
 	it("keeps repeated headings apart", () => {
@@ -64,6 +66,7 @@ describe("readMarkdown", () => {
 			"a.md",
 		);
 		expect(page.assets).toEqual(["./one.jpg", "./img/three.png"]);
+		expect(page.slots).toEqual([0, 1]);
 		expect(page.markup).toEqual([
 			'<p><img src="',
 			'" alt="one"> <img src="https://x.dev/two.jpg" alt="two"> <img src="',
@@ -73,7 +76,7 @@ describe("readMarkdown", () => {
 
 	it("writes code as text", () => {
 		expect(markup("```ts\nhtml`<b>${x}</b>`;\n```\n")).toContain(
-			"html`&lt;b&gt;${x}&lt;/b&gt;`;",
+			"`&lt;b&gt;${x}&lt;/b&gt;`",
 		);
 	});
 
@@ -106,7 +109,9 @@ describe("compileContent", () => {
 		expect(code).toContain('import { html } from "@diso.io/hype";');
 		expect(code).toContain('import asset0 from "./one.jpg";');
 		expect(code).toContain('headings: [{"level":2,"text":"Use","id":"use"}],');
-		expect(code).toContain("draw: () => html(strings, asset0),");
+		expect(code).toContain(
+			"draw: (heading) => html(strings, heading, asset0),",
+		);
 	});
 
 	it("carries the Markdown itself only when asked to", () => {

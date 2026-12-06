@@ -18,12 +18,18 @@ import {
 import { search } from "./search";
 import {
 	type Content,
+	type Group,
+	isGroup,
 	markdownPath,
+	nameOf,
 	NOT_FOUND,
 	type Page,
+	pagesOf,
 	type Site,
+	groupsOf,
 	tabTitle,
 } from "./site";
+import { theme } from "./theme";
 
 const notFound: Page = {
 	path: NOT_FOUND,
@@ -38,9 +44,10 @@ const notFoundOf = (pages: Page[]): Page =>
 
 /** The site's pages, with a page for unknown addresses unless the site has its own. */
 export function allPages(site: Site): Page[] {
-	return site.pages.some((page) => page.path === NOT_FOUND)
-		? site.pages
-		: [...site.pages, notFound];
+	const pages = pagesOf(site.pages);
+	return pages.some((page) => page.path === NOT_FOUND)
+		? pages
+		: [...pages, notFound];
 }
 
 /** What each page shows, once it is known. */
@@ -68,23 +75,11 @@ export async function contentOf(page: Page): Promise<Content> {
 	return loaded;
 }
 
-/** The pages listed in the navigation, by group, in the order they are given. */
-function groups(site: Site): Array<{ name: string; pages: Page[] }> {
-	const all: Array<{ name: string; pages: Page[] }> = [];
-	for (const page of site.pages) {
-		if (page.path === NOT_FOUND || page.unlisted) continue;
-		const name = page.group ?? "";
-		let group = all.find((each) => each.name === name);
-		if (!group) {
-			group = { name, pages: [] };
-			// Pages without a group come first.
-			if (name) all.push(group);
-			else all.unshift(group);
-		}
-		group.pages.push(page);
-	}
-	return all;
-}
+/** Whether something is listed in the navigation: a page that is, or a group that holds one. */
+const isListed = (item: Page | Group): boolean =>
+	isGroup(item)
+		? item.pages.some(isListed)
+		: item.path !== NOT_FOUND && !item.unlisted;
 
 /** Scroll to what the address names: the element a `#fragment` is the id of, or the top. */
 function scrollToAddress(): void {
@@ -121,7 +116,6 @@ export function docs(site: Site): void {
 			{ pattern: page.path, page, title: tabTitle(site, page) },
 		]),
 	);
-	const listed = groups(site);
 
 	const start = (): void =>
 		define("diso-docs", { props: { path: "" } }, ({ path }, host) => {
@@ -186,6 +180,9 @@ export function docs(site: Site): void {
 				if (window.location.hash) scrollToAddress();
 			});
 
+			/** The listed pages, in the order the navigation has them. */
+			const ordered = pagesOf(site.pages).filter(isListed);
+
 			const item = (each: Page): unknown =>
 				html`<li>
 					<a
@@ -195,6 +192,62 @@ export function docs(site: Site): void {
 					>
 				</li>`;
 
+			const titled = (group: Group): unknown =>
+				group.link
+					? html`${group.title}
+							<a class="docs-group-link" href=${group.link.href}
+								>${group.link.label}</a
+							>`
+					: group.title;
+
+			// A group inside a group opens when the page being read is in it, or
+			// when the reader opens it, and then stays open until the reader closes
+			// it: reading another page never closes one, so the list does not jump.
+			const group = (each: Group, depth: number): unknown => {
+				const inside = pagesOf(each.pages);
+				const chosen = signal<boolean | undefined>(undefined);
+				const reading = (): boolean =>
+					page.value !== undefined && inside.includes(page.value);
+				effect(() => {
+					if (reading()) chosen.value = true;
+				});
+				const open = (): boolean => chosen.value ?? reading();
+				return html`<li>
+					<details ?open=${open}>
+						<summary
+							@click=${(event: Event) => {
+								// Opening a group goes to its first page.
+								event.preventDefault();
+								const first = inside.find(isListed);
+								if (open()) {
+									chosen.value = false;
+									return;
+								}
+								chosen.value = true;
+								if (first) go(first.path);
+							}}
+						>
+							${titled(each)}
+						</summary>
+						${list(each.pages, depth + 1)}
+					</details>
+				</li>`;
+			};
+
+			// A group at the top is a heading.
+			const list = (items: Array<Page | Group>, depth: number): unknown =>
+				html`<ul>
+					${items.filter(isListed).map((each) => {
+						if (!isGroup(each)) return item(each);
+						return depth === 0
+							? html`<li>
+									<h2>${titled(each)}</h2>
+									${list(each.pages, 1)}
+								</li>`
+							: group(each, depth);
+					})}
+				</ul>`;
+
 			return html`
 				<header class="docs-header">
 					<a class="docs-title" href="/">${site.title}</a>
@@ -203,25 +256,60 @@ export function docs(site: Site): void {
 						${(site.links ?? []).map(
 							(link) => html`<a href=${link.href}>${link.label}</a>`,
 						)}
+						${theme()}
 					</nav>
 				</header>
 				<div
 					class=${() => (shown.value?.page.wide ? "docs-body wide" : "docs-body")}
 				>
-					<nav class="docs-nav" aria-label="Pages">
-						${listed.map(
-							(group) => html`
-								${group.name ? html`<h2>${group.name}</h2>` : nothing}
-								<ul>
-									${group.pages.map(item)}
-								</ul>
-							`,
-						)}
-					</nav>
+					<nav class="docs-nav" aria-label="Pages">${list(site.pages, 0)}</nav>
 					<main class="docs-page">
 						<article data-path=${() => shown.value?.page.path}>
-							${() => shown.value?.content.draw()}
+							${() => {
+								// The groups the page is in, above it: where it is in the site.
+								const now = shown.value?.page;
+								const groups = now ? (groupsOf(site.pages, now) ?? []) : [];
+								if (groups.length === 0) return nothing;
+								// What the nearest group documents, such as its package.
+								const link = [...groups]
+									.reverse()
+									.find((each) => each.link)?.link;
+								return html`<p class="docs-crumbs">
+									${groups.map((each) => each.title).join(" › ")}
+									${
+										link
+											? html`<a href=${link.href}>${link.label}</a>`
+											: nothing
+									}
+								</p>`;
+							}}
+							${() => {
+								const now = shown.value;
+								return now?.content.draw(now.page.title);
+							}}
 						</article>
+						${() => {
+							// The pages before and after this one, as the navigation orders them.
+							const at = shown.value ? ordered.indexOf(shown.value.page) : -1;
+							if (at === -1) return nothing;
+							const turn = (to: Page | undefined, way: string): unknown =>
+								to
+									? html`<a
+											class=${`docs-turn-${way.toLowerCase()}`}
+											href=${to.path}
+										>
+											<small>${way}</small>
+											${nameOf(site, to).join(" › ")}
+										</a>`
+									: nothing;
+							return html`<nav
+								class="docs-turn"
+								aria-label="Previous and next page"
+							>
+								${turn(ordered[at - 1], "Previous")}
+								${turn(ordered[at + 1], "Next")}
+							</nav>`;
+						}}
 						${() => {
 							const now = shown.value?.page;
 							if (!now?.markdown) return nothing;

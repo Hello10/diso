@@ -12,6 +12,8 @@ const typed = signal("");
 let fetches = 0;
 let arrive = (): void => {};
 
+const LINKED = { label: "@me/lib", href: "https://example.com/lib" };
+
 beforeAll(() => {
 	window.scrollTo = () => {};
 	docs({
@@ -27,16 +29,28 @@ beforeAll(() => {
 						<a id="file" href="/guide.md" target="_blank">file</a>`,
 			},
 			{
-				path: "/guide",
-				title: "Guide",
-				group: "Learn",
-				headings: [{ level: 2, text: "Install", id: "install" }],
-				draw: () =>
-					h`<h1>Guide</h1>
-						<input @input=${(event: Event) => {
-							typed.value = (event.target as HTMLInputElement).value;
-						}} />
-						<h2 id="install">Install</h2>`,
+				title: "Learn",
+				link: LINKED,
+				pages: [
+					{
+						path: "/guide",
+						title: "Guide",
+						headings: [{ level: 2, text: "Install", id: "install" }],
+						draw: () =>
+							h`<h1>Guide</h1>
+								<input @input=${(event: Event) => {
+									typed.value = (event.target as HTMLInputElement).value;
+								}} />
+								<h2 id="install">Install</h2>`,
+					},
+					{
+						title: "More",
+						pages: [
+							{ path: "/more/one", title: "One", draw: () => h`<h1>One</h1>` },
+							{ path: "/more/two", title: "Two", draw: () => h`<h1>Two</h1>` },
+						],
+					},
+				],
 			},
 			{
 				path: "/later",
@@ -232,5 +246,112 @@ describe("<diso-docs>", () => {
 		window.dispatchEvent(new PopStateEvent("popstate"));
 		await tick();
 		expect(site.querySelector("input")).toBe(input);
+	});
+});
+
+describe("a group inside a group", () => {
+	const more = (site: HTMLElement): HTMLDetailsElement =>
+		site.querySelector("details") as HTMLDetailsElement;
+	const summary = (site: HTMLElement): HTMLElement =>
+		site.querySelector("summary") as HTMLElement;
+
+	it("is closed until it is opened, and opening it goes to its first page", async () => {
+		const site = await open("/");
+		expect(more(site).open).toBe(false);
+		summary(site).click();
+		await tick();
+		expect(window.location.pathname).toBe("/more/one");
+		expect(more(site).open).toBe(true);
+	});
+
+	it("stays open when another page is read, until it is closed", async () => {
+		const site = await open("/more/two");
+		expect(more(site).open).toBe(true);
+		click(site.querySelector('.docs-nav a[href="/guide"]') as Element);
+		await tick();
+		expect(window.location.pathname).toBe("/guide");
+		expect(more(site).open).toBe(true);
+		summary(site).click();
+		await tick();
+		expect(more(site).open).toBe(false);
+		expect(window.location.pathname).toBe("/guide");
+	});
+});
+
+describe("the pages before and after", () => {
+	const turn = (site: HTMLElement, way: string): HTMLAnchorElement | null =>
+		site.querySelector(`.docs-turn-${way}`);
+
+	it("are linked under a page, in the order the navigation has them", async () => {
+		const site = await open("/guide");
+		expect(turn(site, "previous")?.getAttribute("href")).toBe("/");
+		expect(turn(site, "next")?.getAttribute("href")).toBe("/more/one");
+		expect(turn(site, "next")?.textContent).toContain("One");
+	});
+
+	it("leave out the one there is none of", async () => {
+		const site = await open("/");
+		expect(turn(site, "previous")).toBeNull();
+		expect(turn(site, "next")?.getAttribute("href")).toBe("/guide");
+	});
+});
+
+describe("a group's link", () => {
+	it("is shown beside the group's title", async () => {
+		const made = await open("/");
+		const link = made.querySelector<HTMLAnchorElement>(".docs-group-link");
+		expect(link?.textContent).toBe(LINKED.label);
+		expect(link?.getAttribute("href")).toBe(LINKED.href);
+	});
+});
+
+describe("the theme", () => {
+	const button = (site: HTMLElement, value: string): HTMLButtonElement => {
+		const index = ["system", "light", "dark"].indexOf(value);
+		const found =
+			site.querySelectorAll<HTMLButtonElement>(".docs-theme button")[index];
+		if (!found) throw new Error("no theme choice");
+		return found;
+	};
+	const pick = (site: HTMLElement, value: string): void =>
+		button(site, value).click();
+	const pressed = (site: HTMLElement, value: string): string | null =>
+		button(site, value).getAttribute("aria-pressed");
+
+	afterEach(() => {
+		delete document.documentElement.dataset.theme;
+		window.localStorage.clear();
+	});
+
+	it("follows the device until one is chosen", async () => {
+		const site = await open("/");
+		expect(pressed(site, "system")).toBe("true");
+		expect(pressed(site, "dark")).toBe("false");
+		expect(document.documentElement.dataset.theme).toBeUndefined();
+	});
+
+	it("shows the one chosen and keeps it", async () => {
+		const site = await open("/");
+		pick(site, "dark");
+		await tick();
+		expect(pressed(site, "dark")).toBe("true");
+		expect(document.documentElement.dataset.theme).toBe("dark");
+		expect(window.localStorage.getItem("docs-theme")).toBe("dark");
+	});
+
+	it("goes back to the device's when system is chosen", async () => {
+		const site = await open("/");
+		pick(site, "light");
+		pick(site, "system");
+		expect(document.documentElement.dataset.theme).toBeUndefined();
+		expect(window.localStorage.getItem("docs-theme")).toBeNull();
+	});
+
+	it("starts as what was chosen on an earlier visit", async () => {
+		window.localStorage.setItem("docs-theme", "light");
+		const site = await open("/");
+		await tick();
+		expect(pressed(site, "light")).toBe("true");
+		expect(pressed(site, "system")).toBe("false");
 	});
 });

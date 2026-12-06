@@ -1,5 +1,6 @@
 import MarkdownIt from "markdown-it";
 
+import { highlight } from "./highlight";
 import type { Heading } from "./site";
 
 export interface MarkdownOptions {
@@ -33,17 +34,25 @@ function siteLink(href: string): string {
 }
 
 /** Stands in the markup where a file the page shows will be named. */
-const asset = (index: number): string => `docasset${index}docasset`;
-const ASSET = /docasset(\d+)docasset/;
+const asset = (index: number): string => `docasset${index}doc`;
+/** Stands in the markup where the page's heading will be written. */
+const HEADING = "docheadingdoc";
+const SLOT = /doc(asset\d+|heading)doc/;
 
 /** What a Markdown file says, before it is made a module. */
 export interface Read {
 	/** The text of the first top-level heading. */
 	title: string;
 	headings: Heading[];
-	/** The markup, cut where a file the page shows is named. */
+	/**
+	 * The markup, cut where the page's title is written and where a file the
+	 * page shows is named. The site writes the heading, so the first top-level
+	 * heading's own text is not in it.
+	 */
 	markup: string[];
-	/** Those files, as the Markdown file refers to them: one between each two pieces of markup. */
+	/** What goes between each two pieces of markup: the heading, or a file by its place in `assets`. */
+	slots: Array<"heading" | number>;
+	/** The files the page shows, as the Markdown file refers to them. */
 	assets: string[];
 }
 
@@ -52,7 +61,9 @@ export function readMarkdown(
 	file: string,
 	options: MarkdownOptions = {},
 ): Read {
-	const md = new MarkdownIt();
+	const md = new MarkdownIt({
+		highlight: (code, language) => highlight(code, language) ?? "",
+	});
 	options.markdown?.(md);
 	const link = options.link ?? siteLink;
 
@@ -96,14 +107,20 @@ export function readMarkdown(
 		}
 	});
 
-	const pieces = md.renderer.render(tokens, md.options, env).split(ASSET);
+	const rendered = md.renderer.render(tokens, md.options, env);
+	const pieces = (
+		title
+			? rendered.replace(/<h1>[\s\S]*?<\/h1>/, `<h1>${HEADING}</h1>`)
+			: rendered
+	).split(SLOT);
 	return {
 		title,
 		headings,
 		markup: pieces.filter((_, index) => index % 2 === 0),
-		assets: pieces
+		slots: pieces
 			.filter((_, index) => index % 2 === 1)
-			.map((index) => found[Number(index)] as string),
+			.map((slot) => (slot === "heading" ? slot : Number(slot.slice(5)))),
+		assets: found,
 	};
 }
 
@@ -143,9 +160,15 @@ export function compileContent(
 	options: MarkdownOptions = {},
 	{ source: keep = false } = {},
 ): string {
-	const { headings, markup, assets } = readMarkdown(source, file, options);
-	// The markup between the assets is a template's literal text; the assets are its values.
-	const values = assets.map((_, index) => `asset${index}`);
+	const { headings, markup, slots, assets } = readMarkdown(
+		source,
+		file,
+		options,
+	);
+	// The markup is a template's literal text; the heading and the assets are its values.
+	const values = slots.map((slot) =>
+		slot === "heading" ? slot : `asset${slot}`,
+	);
 	return [
 		`import { html } from "@diso.io/hype";`,
 		...assets.map(
@@ -155,7 +178,7 @@ export function compileContent(
 		`const strings = Object.freeze(Object.assign(text, { raw: text }));`,
 		`export default {`,
 		`\theadings: ${JSON.stringify(headings)},`,
-		`\tdraw: () => html(${["strings", ...values].join(", ")}),`,
+		`\tdraw: (heading) => html(${["strings", ...values].join(", ")}),`,
 		...(keep ? [`\tmarkdown: ${JSON.stringify(source)},`] : []),
 		`};`,
 		``,

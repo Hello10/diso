@@ -9,8 +9,11 @@ export interface Heading {
 
 /** What a page shows. */
 export interface Content {
-	/** Returns what the page shows: anything a hype template takes. */
-	draw: () => unknown;
+	/**
+	 * Returns what the page shows: anything a hype template takes. It is given
+	 * the page's title, which a Markdown page shows as its top heading.
+	 */
+	draw: (title: string) => unknown;
 	/** The headings on the page, listed beside it. */
 	headings?: Heading[];
 	/**
@@ -30,8 +33,6 @@ export interface Page extends Partial<Omit<Content, "markdown">> {
 	/** Where the page is served, such as `/` or `/guide/install`. */
 	path: string;
 	title: string;
-	/** The heading the page is listed under in the site's navigation. Pages without one come first. */
-	group?: string;
 	/**
 	 * Fetches what the page shows, the first time it is opened. With it, the
 	 * page's content is not part of what every visitor downloads.
@@ -58,12 +59,26 @@ export interface Link {
 	href: string;
 }
 
-/** A docs site: its pages, in the order they are listed. */
+/**
+ * Pages listed together under a title in the site's navigation. A group can
+ * hold groups, as deep as the site needs.
+ */
+export interface Group {
+	title: string;
+	/**
+	 * Shown small beside the title, such as the name of the package the group
+	 * documents, linked to where it is published.
+	 */
+	link?: Link;
+	pages: Array<Page | Group>;
+}
+
+/** A docs site: its pages and groups of pages, in the order they are listed. */
 export interface Site {
 	title: string;
 	/** One or two sentences on what the site documents. */
 	description?: string;
-	pages: Page[];
+	pages: Array<Page | Group>;
 	links?: Link[];
 }
 
@@ -80,17 +95,57 @@ export interface SearchEntry {
 	text: string;
 }
 
+/** Where the reader's choice of theme is kept in the browser. */
+export const THEME_KEY = "docs-theme";
+
 /** Where the site's search index is served. */
 export const SEARCH_INDEX = "/search.json";
 
 /** The path the page for an unknown address is served at. */
 export const NOT_FOUND = "/404";
 
+export const isGroup = (item: Page | Group): item is Group => "pages" in item;
+
+/** Every page in a list of pages and groups, in order. */
+export function pagesOf(items: ReadonlyArray<Page | Group>): Page[] {
+	return items.flatMap((item) => (isGroup(item) ? pagesOf(item.pages) : item));
+}
+
+/** The groups a page is in, outermost first. */
+export function groupsOf(
+	items: ReadonlyArray<Page | Group>,
+	page: Page,
+): Group[] | undefined {
+	for (const item of items) {
+		if (item === page) return [];
+		const inside = isGroup(item) ? groupsOf(item.pages, page) : undefined;
+		if (inside) return [item as Group, ...inside];
+	}
+	return undefined;
+}
+
+/** The titles of the groups a page is in, outermost first. */
+export const placeOf = (
+	items: ReadonlyArray<Page | Group>,
+	page: Page,
+): string[] => (groupsOf(items, page) ?? []).map((group) => group.title);
+
+/**
+ * What a page is called where its place in the site does not show: its title,
+ * after the titles of its groups when another page has the same title.
+ */
+export function nameOf(site: Site, page: Page): string[] {
+	const same = pagesOf(site.pages).filter((each) => each.title === page.title);
+	return same.length > 1
+		? [...placeOf(site.pages, page), page.title]
+		: [page.title];
+}
+
 /** A page's title as the browser tab shows it. */
 export function tabTitle(site: Site, page: Page): string {
 	return page.title === site.title
 		? site.title
-		: `${page.title} · ${site.title}`;
+		: [...nameOf(site, page).reverse(), site.title].join(" · ");
 }
 
 /** Where a page's Markdown is served: the page's path with `.md` on the end. */
@@ -98,15 +153,22 @@ export function markdownPath(page: Page): string {
 	return page.path === "/" ? "/index.md" : `${page.path}.md`;
 }
 
+/** A folder's pages by name, as `pages` takes them: a name, or names under a title. */
+export type Named =
+	| string
+	| { title: string; link?: Link; pages: readonly Named[] };
+
 /**
  * The pages of a folder, in the order and groups given. `files` is each
- * file's page by its path, as `import.meta.glob` gives them; a page is named
- * here by its file's name without the extension. The page named `index` is
- * served at `/`, and the rest at their names.
+ * file's page by its path, as `import.meta.glob` gives them. A page is named
+ * here by its file's path inside the folder, without the extension, and is
+ * served there: `guide/install.md` is `guide/install`, at `/guide/install`.
+ * An `index` is served at its folder: the one at the top at `/`.
  *
  * ```ts
- * pages(import.meta.glob("../docs/*.md", { eager: true, import: "default" }), [
- *   { group: "Guide", pages: ["index", "install"] },
+ * pages(import.meta.glob("../docs/**\/*.md", { eager: true, import: "default" }), [
+ *   "index",
+ *   { title: "Guide", pages: ["guide/install", "guide/theming"] },
  * ]);
  * ```
  *
@@ -115,27 +177,46 @@ export function markdownPath(page: Page): string {
  */
 export function pages(
 	files: Record<string, unknown>,
-	groups: ReadonlyArray<{ group?: string; pages: readonly string[] }>,
-): Page[] {
+	names: readonly Named[],
+): Array<Page | Group> {
+	// The folder is as much of their paths as every file shares.
+	const folders = Object.keys(files).map((file) =>
+		file.split("/").slice(0, -1),
+	);
+	const first = folders[0] ?? [];
+	const differs = first.findIndex((part, index) =>
+		folders.some((folder) => folder[index] !== part),
+	);
+	const depth = Math.min(
+		differs === -1 ? first.length : differs,
+		...folders.map((folder) => folder.length),
+	);
 	const named = new Map(
 		Object.entries(files).map(([file, page]) => [
-			(file.split("/").pop() ?? file).replace(/\.[^.]+$/, ""),
-			page as Omit<Page, "path" | "group">,
+			file
+				.split("/")
+				.slice(depth)
+				.join("/")
+				.replace(/\.[^.]+$/, ""),
+			page as Omit<Page, "path">,
 		]),
 	);
-	const listed = groups.flatMap((group) =>
-		group.pages.map((name) => {
-			const page = named.get(name);
+	const list = (items: readonly Named[]): Array<Page | Group> =>
+		items.map((item) => {
+			if (typeof item !== "string") {
+				return {
+					title: item.title,
+					...(item.link ? { link: item.link } : {}),
+					pages: list(item.pages),
+				};
+			}
+			const page = named.get(item);
 			if (!page)
-				throw new Error(`doc: there is no file for the page "${name}"`);
-			named.delete(name);
-			return {
-				...page,
-				path: name === "index" ? "/" : `/${name}`,
-				...(group.group ? { group: group.group } : {}),
-			};
-		}),
-	);
+				throw new Error(`doc: there is no file for the page "${item}"`);
+			named.delete(item);
+			return { ...page, path: `/${item}`.replace(/\/?index$/, "") || "/" };
+		});
+	const listed = list(names);
 	if (named.size > 0) {
 		throw new Error(
 			`doc: these files are not listed as pages: ${[...named.keys()].join(", ")}`,
