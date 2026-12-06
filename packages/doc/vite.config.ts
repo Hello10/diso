@@ -2,7 +2,7 @@ import { defineConfig } from "vite-plus";
 
 export default defineConfig({
 	pack: {
-		entry: ["src/index.ts", "src/vite.ts"],
+		entry: ["src/index.ts", "src/vite.ts", "src/reference.ts"],
 		format: ["esm"],
 		dts: { generator: "tsgo" },
 		sourcemap: true,

@@ -1,3 +1,9 @@
+/**
+ * HTML written as a tagged template, with values in it. A value that is a
+ * function is live: only its place in the page is updated when a signal it
+ * reads changes.
+ */
+
 /** What `html` and `svg` return: the literal text of a template and the values between it. */
 export interface Template {
 	strings: TemplateStringsArray;

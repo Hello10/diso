@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it } from "vite-plus/test";
 import {
 	css,
 	define,
+	HypeElement,
 	html,
 	onCleanup,
 	onMount,
@@ -255,5 +256,79 @@ describe("define", () => {
 		button.click();
 		await settled();
 		expect(button.textContent).toBe("Ada 1");
+	});
+});
+
+describe("define with a class", () => {
+	interface Counter {
+		reset(): void;
+	}
+
+	class Count extends HypeElement<typeof Count.props> implements Counter {
+		static override props = { start: 0, label: "" };
+		count = signal(0);
+		mounted = 0;
+
+		reset(): void {
+			this.count.value = this.props.start.value;
+		}
+
+		draw(): unknown {
+			this.count.value = this.props.start.value;
+			onMount(() => this.mounted++);
+			return h`<button @click=${() => this.count.value++}>${() => this.props.label.value} ${() => this.count.value}</button>`;
+		}
+	}
+	define("c-count", Count);
+
+	const make = (markup: string): Count => {
+		document.body.innerHTML = markup;
+		return document.querySelector("c-count") as Count;
+	};
+
+	it("is the element itself", () => {
+		const element = make("<c-count></c-count>");
+		expect(element).toBeInstanceOf(Count);
+		expect(element).toBeInstanceOf(HTMLElement);
+		expect(clean(element.innerHTML)).toBe("<button> 0</button>");
+	});
+
+	it("reads attributes and properties as props", async () => {
+		const element = make('<c-count start="3" label="n"></c-count>');
+		expect(clean(element.innerHTML)).toBe("<button>n 3</button>");
+		(element as unknown as { label: string }).label = "m";
+		await settled();
+		expect(clean(element.innerHTML)).toBe("<button>m 3</button>");
+	});
+
+	it("has its methods called on the element, and follows its own signals", async () => {
+		const element = make('<c-count start="2"></c-count>');
+		const counter: Counter = element;
+		element.querySelector("button")?.click();
+		await settled();
+		expect(clean(element.innerHTML)).toBe("<button> 3</button>");
+		counter.reset();
+		await settled();
+		expect(clean(element.innerHTML)).toBe("<button> 2</button>");
+	});
+
+	it("runs onMount called in draw", () => {
+		expect(make("<c-count></c-count>").mounted).toBe(1);
+	});
+
+	it("draws in a shadow root with its styles", () => {
+		class Styled extends HypeElement {
+			static override styles = c`b { color: red; }`;
+			draw(): unknown {
+				return h`<b><slot></slot></b>`;
+			}
+		}
+		define("c-styled", Styled);
+		document.body.innerHTML = "<c-styled>inside</c-styled>";
+		const element = document.querySelector("c-styled") as Styled;
+		expect(clean(element.shadowRoot?.innerHTML ?? "")).toBe(
+			"<b><slot></slot></b>",
+		);
+		expect(element.shadowRoot?.adoptedStyleSheets.length).toBe(1);
 	});
 });

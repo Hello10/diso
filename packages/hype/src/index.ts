@@ -1,12 +1,7 @@
-export {
-	css,
-	define,
-	onMount,
-	type Options,
-	type Props,
-	type Setup,
-} from "./define";
-export { render } from "./dom";
+/**
+ * Signals, `html` templates and custom elements, drawn in the page or written
+ * to a string.
+ */
 export {
 	type Computed,
 	computed,
@@ -15,5 +10,15 @@ export {
 	type Signal,
 	signal,
 } from "./signals";
-export { renderToString } from "./string";
-export { html, nothing, svg, type Template, raw } from "./template";
+export { html, nothing, raw, svg, type Template } from "./templates";
+export {
+	css,
+	define,
+	type ElementClass,
+	HypeElement,
+	onMount,
+	type Options,
+	type Props,
+	type Setup,
+} from "./elements";
+export { render, renderToString } from "./rendering";

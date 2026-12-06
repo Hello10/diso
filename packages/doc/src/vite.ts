@@ -1,5 +1,11 @@
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
+import {
+	existsSync,
+	mkdirSync,
+	readFileSync,
+	rmSync,
+	writeFileSync,
+} from "node:fs";
+import { basename, dirname, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 import { build, type Plugin, type ResolvedConfig } from "vite";
@@ -17,8 +23,9 @@ export {
 	readMarkdown,
 	slug,
 } from "./markdown";
+import { readReference } from "./reference";
 import type { RenderedPage } from "./render";
-import type { Site } from "./site";
+import { type Site, THEME_KEY } from "./site";
 
 export interface Options extends MarkdownOptions {
 	/** The module whose default export is the site, from the project root. */
@@ -43,6 +50,34 @@ const escapeText = (text: string): string =>
 
 const escapeAttribute = (text: string): string =>
 	escapeText(text).replace(/"/g, "&quot;");
+
+/** What marks an import of a package's entry file as its reference page. */
+const REFERENCE = "?reference";
+
+/**
+ * What a package's entry file is imported as: the package's name from the
+ * nearest `package.json` above it, and the path under it when `exports` gives
+ * a file of the same name one.
+ */
+function importName(file: string): string | undefined {
+	const entry = basename(file).replace(/\.\w+$/, "");
+	for (let folder = dirname(file); ; folder = dirname(folder)) {
+		const manifest = resolve(folder, "package.json");
+		if (existsSync(manifest)) {
+			const { name, exports } = JSON.parse(readFileSync(manifest, "utf8")) as {
+				name?: string;
+				exports?: Record<string, unknown>;
+			};
+			const under = Object.entries(exports ?? {}).find(
+				([key, target]) =>
+					key !== "." &&
+					new RegExp(`/${entry}\\.\\w+"`).test(JSON.stringify(target)),
+			)?.[0];
+			return name && under ? `${name}${under.slice(1)}` : name;
+		}
+		if (folder === dirname(folder)) return undefined;
+	}
+}
 
 /** The file a page is served from: `/` is `index.html`, `/guide/install` is `guide/install.html`. */
 function fileFor(path: string): string {
@@ -71,19 +106,49 @@ export default function docs(options: Options): Plugin {
 			if (source === WRITER) return `\0${WRITER}`;
 			// A Markdown file can be anywhere, so what its module imports is found from the project.
 			const markdown =
-				importer?.endsWith(".md") || importer?.endsWith(`.md${CONTENT}`);
+				importer?.endsWith(".md") ||
+				importer?.endsWith(`.md${CONTENT}`) ||
+				importer?.endsWith(`${REFERENCE}${CONTENT}`);
 			if (source !== "@diso.io/hype" || !markdown) return null;
 			return this.resolve(source, resolve(config.root, "index.html"), {
 				skipSelf: true,
 			});
 		},
-		load(id) {
+		load(id, load) {
+			// A package's entry file imported as its reference is read as the Markdown made from it.
+			const content = id.endsWith(`${REFERENCE}${CONTENT}`);
+			if (content || id.endsWith(REFERENCE)) {
+				const page = content ? id.slice(0, -CONTENT.length) : id;
+				const file = page.slice(0, -REFERENCE.length);
+				const name = importName(file);
+				const { markdown, files } = readReference(
+					file,
+					// The name without its scope: `@me/lib` is "lib: Reference".
+					name ? { title: `${name.replace(/^@[^/]+\//, "")}: Reference` } : {},
+				);
+				for (const each of files) this.addWatchFile(each);
+				return content
+					? compileContent(markdown, page, options, {
+							source: load?.ssr === true,
+						})
+					: compileMarkdown(markdown, page, options);
+			}
 			if (id !== `\0${WRITER}`) return null;
 			const site = JSON.stringify(resolve(config.root, options.site));
 			return [
 				`export { renderIndex, renderPages, renderSearch } from "@diso.io/doc";`,
 				`export { default as site } from ${site};`,
 			].join("\n");
+		},
+		transformIndexHtml() {
+			// Shows the page in the theme the reader chose before anything is drawn.
+			return [
+				{
+					tag: "script",
+					injectTo: "head-prepend",
+					children: `try{var t=localStorage.getItem(${JSON.stringify(THEME_KEY)});if(t)document.documentElement.dataset.theme=t}catch(e){}`,
+				},
+			];
 		},
 		configureServer(server) {
 			// While developing, a page's Markdown and the index are made when asked for.

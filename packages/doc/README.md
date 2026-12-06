@@ -28,19 +28,43 @@ const site: Site = {
 	links: [{ label: "GitHub", href: "https://github.com/me/my-library" }],
 	pages: [
 		{ path: "/", ...readme },
-		{ path: "/guide", group: "Learn", ...guide },
-		{ path: "/playground", group: "Learn", ...playground },
+		{
+			title: "Learn",
+			pages: [
+				{ path: "/guide", ...guide },
+				{ path: "/playground", ...playground },
+			],
+		},
 	],
 };
 
 export default site;
 ```
 
+`pages` holds pages and groups of pages. A group is a title and its own
+`pages`, and can hold groups, as deep as the site needs. The navigation lists
+them in the order written and never sorts, so put first what most readers
+need. A group at the top is a heading. A group inside a group is closed until
+the page being read is in it or the reader opens it, which goes to its first
+page; once open it stays open until the reader closes it. A group's `link`, a `label` and an
+`href`, is shown small beside its title: the name of the package the group
+documents, linked to where it is published.
+
+Because the navigation shows where a page is, titles can be short and
+repeat: every part of a site can have its own "Guide" and "Reference". Where
+a page's place does not show, in the browser tab and in what search finds, a
+page whose title another page shares is named with its groups.
+
+A page is headed with its title, exactly as the navigation has it, and the
+groups it is in are written small above it: "groutcho › Other frameworks ›
+React" over "Guide". Beside them is the `link` of the nearest group that has
+one, so the page names the package it documents. A Markdown page's own top heading is replaced by the
+title; a page that is not Markdown is given the title as `draw`'s argument.
+
 | | |
 | --- | --- |
 | `path` | Where the page is served, such as `/` or `/guide/install`. |
 | `title` | The page's name in the navigation and the browser tab. |
-| `group` | The heading the page is listed under. Pages without one come first. |
 | `draw` | A function returning what the page shows: anything a hype template takes. |
 | `headings` | The headings on the page, listed beside it. |
 | `markdown` | The page as Markdown, served beside it for programs. |
@@ -62,16 +86,18 @@ import { pages, type Site } from "@diso.io/doc";
 
 const site: Site = {
 	title: "My library",
-	pages: pages(import.meta.glob("../docs/*.md", { eager: true, import: "default" }), [
-		{ pages: ["index"] },
-		{ group: "Guide", pages: ["install", "theming"] },
+	pages: pages(import.meta.glob("../docs/**/*.md", { eager: true, import: "default" }), [
+		"index",
+		{ title: "Guide", pages: ["guide/install", "guide/theming"] },
 	]),
 };
 ```
 
-A page is named by its file's name without the extension. `index` is served at
-`/` and the rest at their names. A name with no file, and a file that is not
-named, are both errors.
+A page is named by its file's path inside the folder, without the extension,
+and is served there: `guide/install.md` is at `/guide/install`. An `index` is
+served at its folder, the one at the top at `/`. Keep the pages of a group in
+a folder of their own, so the files are grouped as the navigation is. A name
+with no file, and a file that is not named, are both errors.
 
 ## A page that is not Markdown
 
@@ -107,6 +133,72 @@ page shows:
 
 The page already on screen stays until the new one has arrived.
 
+## A reference made from the code
+
+A package's reference is a page made from its code, beside the pages written
+by hand. It is made again on every build.
+
+It follows how the code is laid out, so the layout is what organises it:
+
+```
+src/
+  index.ts        the entry file: it only exports, from the folders below
+  signals/        a folder is one piece of what the package does
+    index.ts      what the piece makes public
+  elements/
+  diagrams/       a folder of folders is a group of pieces
+    class/
+    flowchart/
+```
+
+| In the code | In the reference |
+| --- | --- |
+| An entry file: what `package.json` exports | A page |
+| The comment at the top of the entry file | How the page opens |
+| A folder in `src/`, in the order the entry file exports from them | A section, titled with the folder's name |
+| The comment at the top of the folder's `index.ts` | How the section opens |
+| A folder inside a folder | A section inside the section |
+| Something the entry file exports | A heading: how it is declared, its comment, and each member of an interface or class |
+| Something the entry file does not export | Nothing |
+
+A section opens with a table of what is in it, each with the first sentence
+of its comment, so write that sentence to stand alone. A type sits beside the functions that use it, because they are in the same
+folder. A file beside the entry file is a section of its own, titled with the
+file's name. What a package only passes on from another package is named at
+the end, and described in that package's reference.
+
+A package with more than one entry file, such as `my-library` and
+`my-library/extend`, has a page for each: an entry file is for one kind of
+use, and its page says which.
+
+For a TypeScript package, import an entry file with `?reference`:
+
+```ts
+import reference from "../src/index.ts?reference";
+
+const site: Site = {
+	title: "My library",
+	pages: [
+		{ path: "/", ...readme },
+		{ path: "/reference", ...reference, title: "Reference" },
+	],
+};
+```
+
+On a site the page is headed with its title, as every page is.
+
+The same page as Markdown text comes from `reference`, for writing to a file
+or anything else:
+
+```ts
+import { reference } from "@diso.io/doc/reference";
+
+writeFileSync("docs/reference.md", reference("src/index.ts"));
+```
+
+For a language other than TypeScript, write the reference as a Markdown file
+with that language's own tools and list it as a page.
+
 ## The page that holds it
 
 `docs(site)` defines the `<diso-docs>` element as the site: a header, the
@@ -135,12 +227,21 @@ A link to another page of the site, written anywhere inside it, goes there
 without loading the page again. An address with no page shows a "Not found"
 page; give the site its own by adding a page at `/404`.
 
+Under each page are links to the page before it and the page after it, in
+the order the navigation lists them, so the site reads from start to end.
+
 The header has a search box. It finds pages and the headings inside them by
 the words typed, and fetches its index the first time it is used. `/` puts the
 cursor in it, Enter opens the first result and Escape clears it.
 
-The look is `@diso.io/doc/style.css`. Change it by setting the `--docs-*`
-values on `:root`, or by writing rules after it. The site is drawn directly in
+The look is `@diso.io/doc/style.css`, in light and dark. The header has a
+choice of three: follow the device, light, or dark. It starts following the
+device, and a choice is kept for their next visit. Every site has it, so the sites of one family look like one
+family. A site changes it by setting `--docs-*` values on `:root`: its accent
+colour, its fonts, its widths. Text is `--docs-width` wide; a site with
+something wider to show, such as a drawing beside its source, gives the room
+for it as `--docs-wide`. What a site adds of its own is coloured with
+the same values, so it follows light and dark too. The site is drawn directly in
 the page, with no shadow root, so the page's own CSS applies to everything.
 
 ## The build
@@ -172,13 +273,19 @@ the types:
 
 In a Markdown page:
 
-- The first top-level heading is the page's title.
+- The first top-level heading is the page's title, until the site gives it
+  another.
 - Each heading gets the `id` GitHub would give it, so a `#fragment` link that
   works on GitHub works on the site.
 - A link to another Markdown file goes to that page: `guide.md` becomes
   `guide`, and `index.md` or `README.md` becomes its folder. This is right when
   pages are served where their files are. When they are not, give `link`.
 - An image beside the file is served by the build.
+- A fenced block of `ts`, `tsx`, `js`, `jsx`, `html`, `sh`, `bash` or `json`
+  has its comments, strings, keywords and numbers coloured, and in code
+  that is run, the names of functions and the types. It is done when the
+  site is built, so the page downloads nothing for it. The colours are the
+  `--docs-code-*` values.
 
 A fenced block can become a live element: have `markdown` write a custom
 element for it, and define that element with hype. It is drawn when the site is
@@ -213,5 +320,3 @@ Workers static assets and GitHub Pages both do.
 ## What it does not do yet
 
 - Docs for more than one version of a library.
-- An API reference made from the comments in the code.
-- Highlight code.

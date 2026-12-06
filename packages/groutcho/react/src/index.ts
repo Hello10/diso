@@ -45,7 +45,6 @@ export {
 export { Link, type LinkProps } from "./Link";
 export { NavLink, type NavLinkProps } from "./NavLink";
 export {
-	RouterContainer,
 	RouterOutlet,
 	RouterProvider,
 	type RouterProviderProps,

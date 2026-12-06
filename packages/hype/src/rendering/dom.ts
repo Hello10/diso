@@ -1,4 +1,4 @@
-import { createScope, effect } from "./signals";
+import { createScope, effect } from "../signals";
 import {
 	attributeValue,
 	compile,
@@ -7,7 +7,7 @@ import {
 	type Part,
 	type Template,
 	text,
-} from "./template";
+} from "../templates";
 
 /** The attribute that marks an element with a part on it, until the part is bound. */
 const MARK = "hype:";

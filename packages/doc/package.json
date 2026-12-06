@@ -1,6 +1,6 @@
 {
 	"name": "@diso.io/doc",
-	"version": "1.0.0-beta.2",
+	"version": "1.0.0-beta.3",
 	"description": "Docs sites for libraries: a list of pages drawn as a hype app, with Markdown pages and static markup for crawlers",
 	"license": "MIT",
 	"type": "module",
@@ -38,6 +38,10 @@
 		"./vite": {
 			"types": "./dist/vite.d.ts",
 			"import": "./dist/vite.js"
+		},
+		"./reference": {
+			"types": "./dist/reference.d.ts",
+			"import": "./dist/reference.js"
 		},
 		"./markdown": {
 			"types": "./markdown.d.ts"

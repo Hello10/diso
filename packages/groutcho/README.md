@@ -4,17 +4,6 @@ Declarative routing. A small matching + redirect **core** built on the
 web-standard [`URLPattern`], with a pluggable history seam so it works
 standalone in vanilla web, and thin bindings over it.
 
-| Package | Folder | What |
-| --- | --- | --- |
-| [`@diso.io/groutcho`](hype) | `hype/` | Routing for [hype](../hype): `useRouter`, `<diso-outlet>` / `<diso-link>`. What the diso sites use |
-| [`@diso.io/groutcho-core`](core) | `core/` | Core: `Router`, `Route`, `MatchResult`, `createRouter` store, history |
-| [`@diso.io/groutcho-lit`](lit) | `lit/` | Lit `ReactiveController`, context, `<diso-outlet>` / `<diso-link>` |
-| [`@diso.io/groutcho-react`](react) | `react/` | Hooks (`useMatch`/`useGo`), `RouterProvider`, `Link` |
-
-Use `@diso.io/groutcho` with hype. Use `-lit` or `-react` to route a Lit or
-React app without the rest of diso, and `-core` on its own anywhere else. Every
-binding re-exports the core, so an app imports from one package.
-
 The core owns **all** matching and redirect logic and never touches the DOM —
 only `createBrowserHistory` does — so the same engine runs in the browser, Node,
 workers, and React Native (Hermes). The bindings are small adapters over one
@@ -139,23 +128,8 @@ function Outlet() {
 }
 ```
 
-Built on `useSyncExternalStore`. The old `RouterContainer` render-prop still
-works (`RouterProvider` accepts `children` as `({ match, store }) => ReactNode`).
-
-## Migrating from groutcho v3
-
-v4 is a rewrite. The `Router` / `Route` / `MatchResult` API and behavior are
-preserved (the v3 behavioral suite still passes), but:
-
-- **ESM only**, ships TypeScript types.
-- **New package names**: `groutcho` → `@diso.io/groutcho-core`,
-  `groutcho-react` → `@diso.io/groutcho-react`; `@diso.io/groutcho-lit` is new.
-
-## `@diso.io/groutcho` after `1.0.0-beta.0`
-
-In `1.0.0-beta.0`, `@diso.io/groutcho` was the core. From `1.0.0-beta.1` it is
-the hype binding, and the core is `@diso.io/groutcho-core`. Code that imported
-the core from `@diso.io/groutcho` changes only the package name.
+Built on `useSyncExternalStore`. `RouterProvider` also accepts `children` as a
+render-prop, `({ match, store }) => ReactNode`.
 
 See the [monorepo README](../../README.md) for the workspace, develop, and
 release flow.

@@ -54,7 +54,7 @@ export interface RouterProviderProps {
 	scrollBehavior?: ScrollBehavior;
 	/**
 	 * Children, or a render-prop called with the current `{ match, store }` that
-	 * re-renders on navigation (back-compat with the old `RouterContainer`).
+	 * re-renders on navigation.
 	 *
 	 * When omitted, the provider renders the matched route's `page` wrapped in
 	 * its `layout` chain — the typical "app shell" usage.
@@ -240,9 +240,6 @@ export function RouterProvider(props: RouterProviderProps) {
 		<RouterContext.Provider value={store}>{content}</RouterContext.Provider>
 	);
 }
-
-/** Back-compat alias for the v3 `RouterContainer` render-prop component. */
-export const RouterContainer = RouterProvider;
 
 /**
  * Standalone matched-page renderer. Use this if you passed `children` to

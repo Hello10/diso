@@ -2,9 +2,13 @@ import { html, renderToString } from "@diso.io/hype";
 
 import { allPages, contentOf, docs } from "./shell";
 import {
+	placeOf,
+	isGroup,
 	markdownPath,
+	nameOf,
 	NOT_FOUND,
 	type Page,
+	pagesOf,
 	type SearchEntry,
 	type Site,
 	tabTitle,
@@ -44,7 +48,16 @@ export async function renderPages(site: Site): Promise<RenderedPage[]> {
 				.replace(CLOSE, ""),
 			...(markdown === undefined
 				? {}
-				: { markdown: { path: markdownPath(page), text: markdown } }),
+				: {
+						markdown: {
+							path: markdownPath(page),
+							// Headed with where the page is in the site, then its title.
+							text: markdown.replace(
+								/^\s*# .*$/m,
+								`# ${[...placeOf(site.pages, page), page.title].join(" › ")}`,
+							),
+						},
+					}),
 		};
 	});
 }
@@ -55,19 +68,22 @@ export async function renderPages(site: Site): Promise<RenderedPage[]> {
  * reads to find the pages, in the form https://llmstxt.org/ gives.
  */
 export function renderIndex(site: Site): string {
-	const groups = new Map<string, Page[]>();
-	for (const page of site.pages) {
-		if (page.path === NOT_FOUND) continue;
-		const name = page.group ?? "Docs";
-		groups.set(name, [...(groups.get(name) ?? []), page]);
-	}
+	const link = (page: Page, under: string[]): string =>
+		`- [${[...under, page.title].join(" › ")}](${page.markdown ? markdownPath(page) : page.path})`;
 	const lines = [`# ${site.title}`, ""];
 	if (site.description) lines.push(`> ${site.description}`, "");
-	for (const [name, pages] of groups) {
-		lines.push(`## ${name}`, "");
-		for (const page of pages) {
-			const to = page.markdown ? markdownPath(page) : page.path;
-			lines.push(`- [${page.title}](${to})`);
+	const loose = site.pages.filter(
+		(item): item is Page => !isGroup(item) && item.path !== NOT_FOUND,
+	);
+	if (loose.length > 0) {
+		lines.push("## Docs", "", ...loose.map((page) => link(page, [])), "");
+	}
+	for (const group of site.pages.filter(isGroup)) {
+		lines.push(`## ${group.title}`, "");
+		for (const page of pagesOf(group.pages)) {
+			if (page.path === NOT_FOUND) continue;
+			// Named with the groups it is in below this one.
+			lines.push(link(page, placeOf(group.pages, page)));
 		}
 		lines.push("");
 	}
@@ -102,17 +118,18 @@ const prose = (markup: string): string =>
  */
 export async function renderSearch(site: Site): Promise<SearchEntry[]> {
 	const entries: SearchEntry[] = [];
-	for (const page of site.pages) {
+	for (const page of pagesOf(site.pages)) {
 		if (page.path === NOT_FOUND) continue;
+		const label = nameOf(site, page).join(" › ");
 		const { draw } = await contentOf(page);
-		const markup = renderToString(draw()).replace(NOT_PROSE, " ");
+		const markup = renderToString(draw(page.title)).replace(NOT_PROSE, " ");
 		let from = 0;
 		let heading = "";
 		let id = "";
 		const add = (to: number): void => {
 			const text = prose(markup.slice(from, to));
 			if (text || heading) {
-				entries.push({ path: page.path, page: page.title, heading, id, text });
+				entries.push({ path: page.path, page: label, heading, id, text });
 			}
 		};
 		for (const found of markup.matchAll(HEADING)) {

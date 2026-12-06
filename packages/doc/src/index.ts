@@ -7,6 +7,7 @@ export {
 export { docs } from "./shell";
 export {
 	type Content,
+	type Group,
 	type Heading,
 	type Link,
 	type Page,

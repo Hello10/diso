@@ -1,3 +1,8 @@
+/**
+ * Values that remember what read them. A signal holds a value; an effect, a
+ * computed value or a template that reads it is run again when it changes.
+ */
+
 /** Code that reruns: an effect, a computed value, or the root of an element. */
 export interface Scope {
 	/** Whether reading a signal inside it subscribes it to that signal. */
@@ -67,6 +72,7 @@ function flush(): void {
 	if (failed) throw failure;
 }
 
+/** Make a signal that starts as `initial`. Read and set it through `.value`. */
 export function signal<T>(initial: T): Signal<T> {
 	let value = initial;
 	const readers = new Set<Scope>();

@@ -5,3 +5,9 @@ declare module "*.md" {
 	const page: Required<Pick<Page, "title" | "markdown" | "load">>;
 	export default page;
 }
+
+declare module "*?reference" {
+	import type { Page } from "@diso.io/doc";
+	const page: Required<Pick<Page, "title" | "markdown" | "load">>;
+	export default page;
+}
