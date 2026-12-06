@@ -4,6 +4,7 @@ import {
 	computed,
 	css,
 	define,
+	HypeElement,
 	html,
 	nothing,
 	onMount,
@@ -190,5 +191,25 @@ describe("renderToString with elements", () => {
 			"<s-mount>ok</s-mount>",
 		);
 		expect(mounted).toBe(false);
+	});
+});
+
+describe("renderToString with an element written as a class", () => {
+	interface GreetingProps {
+		name: string;
+	}
+	class Greeting extends HypeElement<GreetingProps> {
+		static override props: GreetingProps = { name: "you" };
+		static override styles = c`b { color: red; }`;
+		draw(): unknown {
+			return h`<b>hi ${() => this.props.name.value}</b>`;
+		}
+	}
+	define("s-class", Greeting);
+
+	it("writes what the class draws, with its props and styles", () => {
+		expect(renderToString(h`<s-class name="Ada"></s-class>`)).toBe(
+			'<s-class name="Ada"><template shadowrootmode="open"><style>b { color: red; }</style><b>hi Ada</b></template></s-class>',
+		);
 	});
 });

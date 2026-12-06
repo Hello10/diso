@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 
 import { html } from "../src/index";
-import { compile, type Template } from "../src/template";
+import { compile, type Template } from "../src/templates";
 
 // Under another name so the formatter leaves the templates exactly as written.
 const h = html;

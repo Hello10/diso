@@ -4,8 +4,8 @@ import {
 	definitions,
 	fromAttribute,
 	makeProps,
-} from "./define";
-import { createScope, type Signal } from "./signals";
+} from "../elements";
+import { createScope, type Signal } from "../signals";
 import {
 	attributeValue,
 	compile,
@@ -15,7 +15,7 @@ import {
 	type Tag,
 	type Template,
 	text,
-} from "./template";
+} from "../templates";
 
 const ESCAPES: Record<string, string> = {
 	"&": "&amp;",
@@ -105,7 +105,7 @@ function templateMarkup(template: Template): string {
 			const definition = definitions.get(token.open.name);
 			if (!definition) continue;
 			const props = tagProps(token.open, parts, template.values, definition);
-			const drawn = markup(definition.setup(props, undefined as never));
+			const drawn = markup(definition.draw(props));
 			if (definition.shadow) {
 				const style = definition.styles
 					? `<style>${definition.styles}</style>`

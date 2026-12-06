@@ -123,12 +123,82 @@ define(
   the page's own CSS applies, and replaces anything written inside it.
 - **`onMount(fn)`** runs once the content is in the page. Call `onCleanup`
   inside it to undo what it did.
-- `host` is the element. It does not exist when rendering to a string, so use it
-  only inside `onMount` and event handlers.
+- `host` is the element. It is not in a page when rendering to a string, so use
+  it only inside `onMount` and event handlers.
 
 Signals read directly in `setup` are not followed; `setup` runs once. An element
 moved within the page keeps its state. One that leaves the page stops, and
 starts again if it comes back.
+
+### An element as a class
+
+Write an element as a class when other code calls its methods, or when it has
+to meet an interface. Extend `HypeElement`, give `draw`, and pass the class to
+`define`.
+
+```ts
+import { define, html, HypeElement, signal } from "@diso.io/hype";
+
+interface Cart {
+	add(item: Item): void;
+}
+
+class ShopCart extends HypeElement<typeof ShopCart.props> implements Cart {
+	static props = { currency: "USD" };
+
+	items = signal<Item[]>([]);
+
+	add(item: Item) {
+		this.items.value = [...this.items.value, item];
+	}
+
+	draw() {
+		return html`<button>
+			${() => this.items.value.length} items, in ${() => this.props.currency.value}
+		</button>`;
+	}
+}
+
+define("shop-cart", ShopCart);
+```
+
+The class is the element itself, so its methods are called on the element:
+
+```ts
+document.querySelector<ShopCart>("shop-cart")?.add(item);
+```
+
+- **`draw()`** is what `setup` is to a function: it runs each time the element
+  enters the page and returns what to draw. `onMount` and `onCleanup` work
+  inside it.
+- **`static props`**, **`static styles`** and **`static shadow`** are the
+  options a function's element takes. `this.props` holds each prop as a
+  signal. `HypeElement<typeof ShopCart.props>` types them from the defaults,
+  so props are written once.
+- **State** is a signal in a field, as `items` is above.
+- **`implements`** holds the class to an interface, so two elements that meet
+  the same one can stand in for each other.
+
+A prop whose type is wider than its default says so on the default, or the
+props are given an interface of their own:
+
+```ts
+static props = { size: "small" as "small" | "large" };
+```
+
+```ts
+interface CartProps {
+	size: "small" | "large";
+}
+
+class ShopCart extends HypeElement<CartProps> {
+	static props: CartProps = { size: "small" };
+}
+```
+
+`draw` also runs when a page is written to a string, where the element is not
+in a page. Reach for the page (`this.querySelector`, `this.dispatchEvent`)
+inside `onMount`, event handlers and methods, never in `draw` itself.
 
 ## Rendering to a string
 
