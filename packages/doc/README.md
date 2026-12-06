@@ -268,7 +268,7 @@ the types:
 | Option | |
 | --- | --- |
 | `site` | The module whose default export is the site, from the project root. |
-| `markdown` | A function given the [markdown-it](https://github.com/markdown-it/markdown-it) reader, to change how Markdown is read: drawing a kind of fenced block, for example. |
+| `blocks` | What a fenced code block becomes, by the first word of its info string: a function given the block's content and the rest of the info string, returning the HTML to put in its place. |
 | `link` | A function given a link as written and the file it is in, returning where it goes on the site. |
 
 In a Markdown page:
@@ -286,11 +286,24 @@ In a Markdown page:
   that is run, the names of functions and the types. It is done when the
   site is built, so the page downloads nothing for it. The colours are the
   `--docs-code-*` values.
+- A paragraph that is only an HTML comment is a note to whoever edits the
+  file, and is not shown.
+- A second-level heading and what follows it, up to the next, are a
+  `<section>`, for a site's CSS to lay out.
 
-A fenced block can become a live element: have `markdown` write a custom
-element for it, and define that element with hype. It is drawn when the site is
-built and comes alive in the page. `readMarkdown` and `slug`, from
-`@diso.io/doc/vite`, are there for a site's own tests.
+`blocks` is how a page shows something other than text: a drawing made from
+the block's content when the site is built, or a custom element, defined with
+hype, that is drawn at build and comes alive in the page.
+
+```ts
+docs({
+	site: "src/site.ts",
+	blocks: { dgrm: diagram },
+});
+```
+
+`readMarkdown` and `slug`, from `@diso.io/doc/vite`, are there for a site's
+own tests.
 
 ## What the build writes
 

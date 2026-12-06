@@ -80,14 +80,31 @@ describe("readMarkdown", () => {
 		);
 	});
 
-	it("takes changes to how Markdown is read", () => {
-		const page = readMarkdown("```shout\nhi\n```\n", "a.md", {
-			markdown(md) {
-				md.renderer.rules.fence = (tokens, index) =>
-					`<p>${tokens[index]?.content.trim().toUpperCase()}</p>`;
+	it("draws a fenced block with the site's function for its word", () => {
+		const page = readMarkdown(
+			"```shout loud\nhi\n```\n\n```ts\nconst a = 1;\n```\n",
+			"a.md",
+			{
+				blocks: {
+					shout: (content, info) => `<p>${content.toUpperCase()} ${info}</p>`,
+				},
 			},
-		});
-		expect(page.markup).toEqual(["<p>HI</p>"]);
+		);
+		expect(page.markup.join("")).toContain("<p>HI loud</p>\n");
+		expect(page.markup.join("")).toContain('<pre><code class="language-ts">');
+	});
+
+	it("does not show a paragraph that is only a comment", () => {
+		const shown = markup("one\n\n<!-- usage:start -->\n\ntwo <!-- kept -->\n");
+		expect(shown).not.toContain("usage:start");
+		expect(shown).toContain("<p>one</p>");
+		expect(shown).toContain("kept");
+	});
+
+	it("makes a section of each second-level heading and what follows it", () => {
+		expect(markup("# T\n\nintro\n\n## A\n\na\n\n## B\n\nb\n")).toMatch(
+			/<p>intro<\/p>\n<section>\n<h2 id="a">A<\/h2>\n<p>a<\/p>\n<\/section>\n<section>\n<h2 id="b">B<\/h2>\n<p>b<\/p>\n<\/section>\n$/,
+		);
 	});
 });
 

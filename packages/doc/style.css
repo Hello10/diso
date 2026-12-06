@@ -199,9 +199,13 @@ p.docs-results {
 
 .docs-body {
 	display: grid;
-	grid-template-columns: 18rem minmax(0, 1fr) 14rem;
+	/* The page is given the room: the columns beside it narrow with the window,
+	 * and the whole is as wide as the widest thing a page holds. */
+	grid-template-columns:
+		clamp(13rem, 18vw, 18rem) minmax(0, 1fr)
+		clamp(11rem, 14vw, 14rem);
 	align-items: start;
-	max-width: 90rem;
+	max-width: calc(37rem + var(--docs-wide, var(--docs-width)));
 	margin: 0 auto;
 }
 
@@ -501,7 +505,7 @@ p.docs-results {
 
 @media (max-width: 70rem) {
 	.docs-body {
-		grid-template-columns: 18rem minmax(0, 1fr);
+		grid-template-columns: clamp(13rem, 18vw, 18rem) minmax(0, 1fr);
 	}
 
 	.docs-headings {
