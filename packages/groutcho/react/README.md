@@ -27,8 +27,7 @@ function Outlet() {
 ```
 
 - **`RouterProvider`** — creates/holds a store and provides it. `children` may be
-  a render-prop `({ match, store }) => ReactNode` (back-compat with the v3
-  `RouterContainer`, which is re-exported as an alias).
+  a render-prop `({ match, store }) => ReactNode`.
 - **`useMatch(store?)`** — current match; subscribes for re-render.
 - **`useRouter()`** / **`useGo()`** — the store, and a stable `go`.
 - **`Link`** — an `<a>` that navigates via the router; modifier/middle clicks

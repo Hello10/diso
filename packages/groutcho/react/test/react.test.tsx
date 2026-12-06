@@ -63,7 +63,7 @@ describe("groutcho-react", () => {
 		expect(screen.getByTestId("route").textContent).toBe("Show");
 	});
 
-	it("supports the render-prop (RouterContainer back-compat) shape", () => {
+	it("supports children as a render-prop", () => {
 		render(
 			<RouterProvider
 				routes={routes}

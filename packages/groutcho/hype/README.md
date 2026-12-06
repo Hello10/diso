@@ -3,6 +3,9 @@
 Routing for [hype](../../hype): the [groutcho router](../core) as signals, with
 `<diso-outlet>`, `<diso-link>` and `<diso-nav-link>` elements.
 
+Routes, redirects and what a match holds are the same in every groutcho
+package, and are described in [groutcho's concepts](..).
+
 ```bash
 npm install @diso.io/groutcho @diso.io/hype
 ```
@@ -78,5 +81,15 @@ useRouter({ routes, history: createMemoryHistory('/show/hi') });
 `renderToString(html`<my-app></my-app>`)` then writes that page, links and
 outlet included.
 
-Re-exports `groutcho-core` for a single import surface. See the
-[groutcho family README](../README.md) for routes, redirects and matching.
+## The groutcho packages
+
+| Package | What |
+| --- | --- |
+| `@diso.io/groutcho` | This one. Routing for [hype](../../hype): `useRouter`, `<diso-outlet>` / `<diso-link>`. What the diso sites use |
+| [`@diso.io/groutcho-react`](../react) | Hooks (`useMatch`/`useGo`), `RouterProvider`, `Link` |
+| [`@diso.io/groutcho-lit`](../lit) | Lit `ReactiveController`, context, `<diso-outlet>` / `<diso-link>` |
+| [`@diso.io/groutcho-core`](../core) | Core: `Router`, `Route`, `MatchResult`, `createRouter` store, history |
+
+Use `@diso.io/groutcho` with hype. Use `-lit` or `-react` to route a Lit or
+React app without the rest of diso, and `-core` on its own anywhere else. Every
+package re-exports the core, so an app imports from one package.

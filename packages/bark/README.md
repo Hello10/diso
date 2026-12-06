@@ -15,8 +15,6 @@ client → Worker via `traceparent`) plus whatever context you `set()` — so
 **App code stays plain.** No wrapping call sites, no patched `fetch`. Instrument
 once at the edges; capture passively; log deliberately.
 
-> Formerly `@hello10/logger`.
-
 ```bash
 npm install @diso.io/bark
 ```
@@ -150,17 +148,5 @@ Bark.configure({
   `Response | undefined` · `.traceId` · `.traceparent`
 
 Full reference: `pnpm --filter @diso.io/bark docs` (TypeDoc).
-
-## Migrating from @hello10/logger
-
-- `new Logger({name: 'foo', ...})` → `new Bark('foo')` + `.set({...})`, or just
-  `Bark.start({...})` / `branch()`.
-- `logger.child({name})` → `bark.branch(name, fields?)`.
-- `Logger.config = '...'` → `Bark.configure({ level: '...' })` (same grammar,
-  plus bare-level shorthand).
-- Level methods take `(message?, fields?)` or `(error, fields?)` — no more
-  unbounded varargs.
-- Output goes through formatters/sinks instead of raw `console[level](message,
-  body)`; `pretty` is close to the old shape.
 
 See the [monorepo README](../../README.md) for the workspace and release flow.
