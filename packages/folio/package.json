@@ -1,0 +1,86 @@
+{
+	"name": "@diso.io/folio",
+	"version": "1.0.0-beta.0",
+	"description": "Portfolio sites: projects written as Markdown sheets, drawn as a hype app and printed from the same source as a PDF",
+	"license": "MIT",
+	"type": "module",
+	"author": {
+		"name": "Stephen Handley",
+		"email": "stephen@hello10.com",
+		"url": "https://hello10.com"
+	},
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/Hello10/diso.git",
+		"directory": "packages/folio"
+	},
+	"keywords": [
+		"portfolio",
+		"pdf",
+		"print",
+		"markdown",
+		"hype",
+		"diso"
+	],
+	"sideEffects": [
+		"*.css"
+	],
+	"files": [
+		"dist",
+		"markdown.d.ts",
+		"style.css"
+	],
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"import": "./dist/index.js"
+		},
+		"./vite": {
+			"types": "./dist/vite.d.ts",
+			"import": "./dist/vite.js"
+		},
+		"./pdf": {
+			"types": "./dist/pdf.d.ts",
+			"import": "./dist/pdf.js"
+		},
+		"./markdown": {
+			"types": "./markdown.d.ts"
+		},
+		"./style.css": "./style.css"
+	},
+	"main": "./dist/index.js",
+	"module": "./dist/index.js",
+	"types": "./dist/index.d.ts",
+	"scripts": {
+		"build": "vp pack",
+		"dev": "vp pack --watch",
+		"test": "vp test",
+		"prepublishOnly": "vp run build"
+	},
+	"dependencies": {
+		"@diso.io/doc": "workspace:^",
+		"markdown-it": "^14.1.0",
+		"@types/markdown-it": "^14.1.2"
+	},
+	"peerDependencies": {
+		"@diso.io/groutcho": "workspace:^",
+		"@diso.io/hype": "workspace:^",
+		"playwright-core": "*",
+		"vite": "*"
+	},
+	"peerDependenciesMeta": {
+		"playwright-core": {
+			"optional": true
+		}
+	},
+	"devDependencies": {
+		"@diso.io/groutcho": "workspace:*",
+		"@diso.io/hype": "workspace:*",
+		"happy-dom": "^21.0.4",
+		"playwright-core": "^1.57.0",
+		"vite": "catalog:"
+	},
+	"publishConfig": {
+		"access": "public"
+	}
+}

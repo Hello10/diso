@@ -1,0 +1,684 @@
+/*
+ * The look of <diso-folio>. A portfolio changes it by setting the --folio-*
+ * values on :root, or by writing its own rules after this file.
+ *
+ * Every sheet is measured against its own width (cqw), so a sheet on screen
+ * is the printed page at another size: what the PDF shows is what the site
+ * shows.
+ */
+
+:root {
+	--folio-text: #111;
+	--folio-quiet: #6b6b6b;
+	--folio-line: #e2e2e2;
+	--folio-paper: #fff;
+	--folio-desk: #f1f1ef;
+	--folio-accent: #3299f6;
+	--folio-font: "Helvetica Neue", Helvetica, Arial, sans-serif;
+	--folio-display: var(--folio-font);
+	--folio-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+	--folio-header: 3.25rem;
+	/* How wide a sheet is on screen, at most. */
+	--folio-screen: 72rem;
+	/* The margin inside a sheet, as a share of its width. */
+	--folio-margin: 4.5cqw;
+}
+
+body {
+	margin: 0;
+}
+
+diso-folio {
+	display: block;
+	min-height: 100vh;
+	color: var(--folio-text);
+	background: var(--folio-desk);
+	font-family: var(--folio-font);
+}
+
+diso-folio a {
+	color: inherit;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.15em;
+}
+
+diso-folio a:hover {
+	color: var(--folio-accent);
+}
+
+/* The header, on screen only. */
+
+.folio-header {
+	position: sticky;
+	top: 0;
+	z-index: 1;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1.5rem;
+	box-sizing: border-box;
+	min-height: var(--folio-header);
+	padding: 0.5rem 1.5rem;
+	background: color-mix(in srgb, var(--folio-desk) 92%, transparent);
+	backdrop-filter: blur(8px);
+	font-size: 0.9rem;
+}
+
+.folio-header .folio-title {
+	font-weight: 700;
+	text-decoration: none;
+	white-space: nowrap;
+}
+
+.folio-header nav {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.4rem 1.25rem;
+	justify-content: flex-end;
+}
+
+.folio-header nav a {
+	text-decoration: none;
+	color: var(--folio-quiet);
+}
+
+.folio-header nav a[aria-current="page"] {
+	color: var(--folio-text);
+}
+
+.folio-header .folio-pdf {
+	color: var(--folio-text);
+	font-weight: 700;
+}
+
+/* The sheets: pages of the portfolio, on screen and on paper. */
+
+.folio-sheets {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 2rem;
+	padding: 1rem 1.5rem 3rem;
+}
+
+.folio-project {
+	display: contents;
+}
+
+.folio-sheet {
+	position: relative;
+	box-sizing: border-box;
+	width: min(100%, var(--folio-screen));
+	aspect-ratio: var(--folio-sheet-ratio, 11 / 8.5);
+	overflow: hidden;
+	container-type: inline-size;
+	display: grid;
+	background: var(--folio-paper);
+	box-shadow: 0 1px 3px rgb(0 0 0 / 0.08);
+}
+
+/* Inside a sheet everything is measured against its width. */
+.folio-sheet > * {
+	font-size: 1.45cqw;
+	line-height: 1.45;
+}
+
+.folio-sheet {
+	padding: calc(var(--folio-margin) * 1.25) var(--folio-margin)
+		var(--folio-margin);
+	gap: 4cqw;
+	grid-template-rows: minmax(0, 1fr);
+}
+
+/* A project's sheets are headed with its number, title, and what it was. */
+.folio-project.folio-unlisted .folio-sheet::before,
+.folio-project.folio-unlisted .folio-sheet::after {
+	content: none;
+}
+
+.folio-project .folio-sheet::before {
+	content: var(--folio-number) "\2003" var(--folio-project);
+	position: absolute;
+	top: calc(var(--folio-margin) * 0.55);
+	left: var(--folio-margin);
+	font-size: 0.95cqw;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	color: var(--folio-quiet);
+}
+
+.folio-project .folio-sheet::after {
+	content: var(--folio-meta);
+	position: absolute;
+	top: calc(var(--folio-margin) * 0.55);
+	right: var(--folio-margin);
+	font-size: 0.95cqw;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	color: var(--folio-quiet);
+}
+
+.folio-words {
+	min-height: 0;
+	overflow: hidden;
+}
+
+.folio-words > :first-child {
+	margin-top: 0;
+}
+
+.folio-sheet h1,
+.folio-sheet h2,
+.folio-sheet h3 {
+	font-family: var(--folio-display);
+	font-weight: 700;
+	line-height: 1.05;
+	letter-spacing: -0.02em;
+}
+
+.folio-sheet h1 {
+	font-size: 3.6em;
+	margin: 0 0 0.35em;
+}
+
+.folio-sheet h2 {
+	font-size: 2em;
+	margin: 0 0 0.5em;
+}
+
+.folio-sheet h3 {
+	font-size: 1.1em;
+	margin: 1.2em 0 0.3em;
+	letter-spacing: 0;
+}
+
+.folio-sheet p,
+.folio-sheet ul,
+.folio-sheet ol,
+.folio-sheet blockquote {
+	margin: 0 0 0.8em;
+}
+
+.folio-sheet ul,
+.folio-sheet ol {
+	padding-left: 1.2em;
+}
+
+.folio-sheet blockquote {
+	padding-left: 1em;
+	border-left: 0.2em solid var(--folio-accent);
+	font-size: 1.15em;
+}
+
+.folio-sheet code {
+	font-family: var(--folio-mono);
+	font-size: 0.9em;
+}
+
+.folio-sheet pre {
+	font-size: 0.8em;
+	padding: 1em;
+	background: var(--folio-desk);
+	overflow: hidden;
+}
+
+.folio-sheet strong {
+	font-weight: 700;
+}
+
+/* Pictures and live elements: they fill the room they are given. */
+
+.folio-media {
+	min-height: 0;
+	display: grid;
+	gap: 1.5cqw;
+	grid-auto-rows: minmax(0, 1fr);
+}
+
+.folio-media[data-count="2"] {
+	grid-template-rows: repeat(2, minmax(0, 1fr));
+}
+
+.folio-media[data-count="3"],
+.folio-media[data-count="4"] {
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.folio-media[data-count="3"] > :first-child {
+	grid-column: 1 / -1;
+}
+
+.folio-media > *,
+.folio-figure {
+	min-height: 0;
+	min-width: 0;
+	margin: 0;
+}
+
+.folio-figure {
+	display: flex;
+	flex-direction: column;
+	gap: 0.6cqw;
+}
+
+.folio-figure img,
+.folio-media > img,
+.folio-media > video,
+.folio-media video {
+	display: block;
+	flex: 0 1 auto;
+	width: 100%;
+	height: auto;
+	max-height: 100%;
+	min-height: 0;
+	object-fit: contain;
+	object-position: left top;
+}
+
+.folio-figure:has(img + img) img {
+	grid-row: 1;
+	height: 100%;
+}
+
+/* Pictures in one paragraph sit side by side. */
+.folio-figure:has(img + img) {
+	display: grid;
+	grid-auto-flow: column;
+	grid-auto-columns: minmax(0, 1fr);
+	grid-template-rows: minmax(0, 1fr) auto;
+	column-gap: 1.5cqw;
+}
+
+.folio-figure:has(img + img) figcaption {
+	grid-row: 2;
+	grid-column: 1 / -1;
+}
+
+.folio-figure figcaption {
+	flex: none;
+	font-size: 0.8em;
+	color: var(--folio-quiet);
+}
+
+.folio-media iframe {
+	width: 100%;
+	height: 100%;
+	border: 0;
+}
+
+/* Layouts, chosen on a sheet with <!-- sheet: name -->. */
+
+/* Words beside pictures: the default when a sheet has both. */
+.folio-sheet[data-layout="split"] {
+	grid-template-columns: minmax(0, 34fr) minmax(0, 66fr);
+}
+
+/* Pictures beside words, the other way round. */
+.folio-sheet[data-layout="split-right"] {
+	grid-template-columns: minmax(0, 66fr) minmax(0, 34fr);
+}
+
+.folio-sheet[data-layout="split-right"] .folio-words {
+	order: 2;
+}
+
+/* Words above, pictures in a row below. */
+.folio-sheet[data-layout="grid"] {
+	grid-template-rows: auto minmax(0, 1fr);
+	gap: 2.5cqw;
+}
+
+.folio-sheet[data-layout="grid"] .folio-media {
+	grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+	grid-template-rows: minmax(0, 1fr);
+	grid-auto-flow: column;
+}
+
+.folio-sheet[data-layout="grid"] .folio-media > :first-child {
+	grid-column: auto;
+}
+
+.folio-sheet[data-layout="grid"] .folio-words {
+	column-count: 2;
+	column-gap: 4cqw;
+}
+
+.folio-sheet[data-layout="grid"] .folio-words :is(h1, h2) {
+	column-span: all;
+}
+
+/* Words only, in two columns. */
+.folio-sheet[data-layout="text"] .folio-words {
+	column-count: 2;
+	column-gap: 4cqw;
+}
+
+.folio-sheet[data-layout="text"] .folio-words :is(h1, h2) {
+	column-span: all;
+}
+
+/* One picture to the edges, with any words laid over its foot. */
+.folio-sheet[data-layout="full"] {
+	padding: 0;
+}
+
+.folio-sheet[data-layout="full"] .folio-media {
+	grid-area: 1 / 1;
+}
+
+.folio-sheet[data-layout="full"] .folio-media img,
+.folio-sheet[data-layout="full"] .folio-media video {
+	object-fit: cover;
+	object-position: center;
+}
+
+.folio-sheet[data-layout="full"] .folio-words {
+	grid-area: 1 / 1;
+	align-self: end;
+	justify-self: start;
+	z-index: 1;
+	max-width: 40%;
+	margin: var(--folio-margin);
+	padding: 1.5cqw 2cqw;
+	background: var(--folio-paper);
+}
+
+.folio-sheet[data-layout="full"] .folio-words > :last-child {
+	margin-bottom: 0;
+}
+
+.folio-project .folio-sheet[data-layout="full"]::before,
+.folio-project .folio-sheet[data-layout="full"]::after {
+	z-index: 1;
+	padding: 0.3em 0.6em;
+	background: var(--folio-paper);
+}
+
+/* The cover. */
+.folio-cover .folio-words {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+}
+
+.folio-cover h1 {
+	font-size: 6.5em;
+	max-width: 12em;
+	margin-top: auto;
+}
+
+.folio-cover .folio-author {
+	font-weight: 700;
+	font-size: 1.2em;
+}
+
+.folio-cover .folio-description {
+	max-width: 36em;
+	font-size: 1.25em;
+	color: var(--folio-quiet);
+}
+
+.folio-cover .folio-index {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.3em 2.5em;
+	list-style: none;
+	counter-reset: project;
+	padding: 1em 0 0;
+	margin: 1.5em 0 0;
+	border-top: 1px solid var(--folio-line);
+	font-size: 1.05em;
+}
+
+.folio-cover .folio-index li {
+	counter-increment: project;
+}
+
+.folio-cover .folio-index li::before {
+	content: counter(project, decimal-leading-zero) "\2003";
+	color: var(--folio-quiet);
+}
+
+.folio-cover .folio-index a {
+	text-decoration: none;
+}
+
+.folio-cover .folio-links {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5em 3em;
+	list-style: none;
+	padding: 0;
+	margin: 2em 0 0;
+}
+
+.folio-cover .folio-links span {
+	display: block;
+	font-size: 0.75em;
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+	color: var(--folio-quiet);
+}
+
+.folio-cover .folio-links a {
+	text-decoration: none;
+}
+
+/* The contents: every project, numbered. */
+.folio-contents ol {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 2.5cqw 4cqw;
+	list-style: none;
+	padding: 0;
+	margin: 0;
+}
+
+.folio-contents li a {
+	display: grid;
+	grid-template-columns: 3em minmax(0, 1fr);
+	column-gap: 0.5em;
+	text-decoration: none;
+	padding-top: 0.8em;
+	border-top: 1px solid var(--folio-line);
+}
+
+.folio-contents li img {
+	grid-column: 1 / -1;
+	width: 100%;
+	aspect-ratio: 16 / 7;
+	object-fit: cover;
+	margin-bottom: 0.8em;
+}
+
+.folio-contents .folio-number {
+	grid-row: span 3;
+	color: var(--folio-quiet);
+	font-variant-numeric: tabular-nums;
+}
+
+.folio-contents strong {
+	font-size: 1.4em;
+	line-height: 1.15;
+}
+
+.folio-contents li span:not(.folio-number) {
+	color: var(--folio-text);
+}
+
+.folio-contents small {
+	font-size: 0.8em;
+	color: var(--folio-quiet);
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	margin-top: 0.3em;
+}
+
+/* What shows on only one of screen and paper. */
+.folio-print-only {
+	display: none !important;
+}
+
+/* The links to the project before and after. */
+.folio-turn {
+	display: flex;
+	justify-content: space-between;
+	gap: 1rem;
+	width: min(calc(100% - 3rem), var(--folio-screen));
+	margin: 0 auto;
+	padding-bottom: 4rem;
+}
+
+.folio-turn a {
+	display: flex;
+	flex-direction: column;
+	text-decoration: none;
+	font-weight: 700;
+}
+
+.folio-turn a small {
+	font-weight: 400;
+	color: var(--folio-quiet);
+}
+
+.folio-turn-next {
+	margin-left: auto;
+	text-align: right;
+}
+
+/* On a small screen a sheet is no longer a page: it flows. */
+@media screen and (max-width: 640px) {
+	.folio-header {
+		position: static;
+		flex-direction: column;
+		align-items: flex-start;
+	}
+
+	.folio-header nav {
+		justify-content: flex-start;
+	}
+
+	.folio-sheets {
+		padding: 0 0 2rem;
+		gap: 0.75rem;
+	}
+
+	.folio-sheet,
+	.folio-sheet[data-layout] {
+		aspect-ratio: auto;
+		grid-template-columns: minmax(0, 1fr);
+		grid-template-rows: none;
+		padding: 2.75rem 1.25rem 1.5rem;
+		gap: 1.25rem;
+		box-shadow: none;
+	}
+
+	.folio-sheet > * {
+		font-size: 1rem;
+	}
+
+	.folio-sheet[data-layout] .folio-words {
+		column-count: 1;
+		order: 0;
+		max-width: none;
+		margin: 0;
+		padding: 0;
+	}
+
+	.folio-sheet[data-layout="full"] .folio-media,
+	.folio-sheet[data-layout="full"] .folio-words {
+		grid-area: auto;
+	}
+
+	.folio-media,
+	.folio-media[data-count],
+	.folio-sheet[data-layout="grid"] .folio-media {
+		grid-template-columns: minmax(0, 1fr);
+		grid-template-rows: none;
+		grid-auto-rows: auto;
+		grid-auto-flow: row;
+	}
+
+	.folio-media img,
+	.folio-media video {
+		height: auto;
+	}
+
+	.folio-project .folio-sheet::before,
+	.folio-project .folio-sheet::after {
+		top: 1rem;
+		font-size: 0.7rem;
+	}
+
+	.folio-project .folio-sheet::before {
+		left: 1.25rem;
+	}
+
+	/* No room for what the project was beside its title. */
+	.folio-project .folio-sheet::after {
+		content: none;
+	}
+
+	.folio-cover h1 {
+		font-size: 3rem;
+	}
+
+	.folio-contents ol {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+/* On paper: one sheet a page, the size the build prints at. */
+@page {
+	margin: 0;
+}
+
+@media print {
+	diso-folio {
+		background: var(--folio-paper);
+	}
+
+	.folio-header,
+	.folio-turn,
+	.folio-screen-only {
+		display: none !important;
+	}
+
+	.folio-print-only {
+		display: revert !important;
+	}
+
+	.folio-sheets {
+		display: block;
+		padding: 0;
+	}
+
+	.folio-sheet {
+		width: var(--folio-sheet-width);
+		height: var(--folio-sheet-height);
+		aspect-ratio: auto;
+		box-shadow: none;
+		break-after: page;
+		break-inside: avoid;
+		print-color-adjust: exact;
+		-webkit-print-color-adjust: exact;
+	}
+
+	/* A page number at the foot of every sheet but the cover. */
+	.folio-sheets {
+		counter-reset: sheet;
+	}
+
+	.folio-sheet {
+		counter-increment: sheet;
+	}
+
+	.folio-sheet:not(.folio-cover) > :last-child::after {
+		content: counter(sheet);
+		position: absolute;
+		right: var(--folio-margin);
+		bottom: calc(var(--folio-margin) * 0.4);
+		font-size: 0.65em;
+		color: var(--folio-quiet);
+	}
+}
