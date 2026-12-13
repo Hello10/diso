@@ -14,6 +14,19 @@ each has its own guide and reference here.
 
 ## How they work together
 
+An arrow reads "is built on".
+
+```dgrm
+flowchart
+  doc["doc<br>docs sites"]@{ at: 0,0, width: 2 }
+  hype["hype<br>draws the page"]@{ at: 0,1 }
+  groutcho["groutcho<br>routing"]@{ at: 1,1 }
+  bark["bark<br>logs, called from anywhere"]@{ at: 2,1 }
+  doc --> hype
+  doc --> groutcho
+  style bark stroke-dasharray:6 4
+```
+
 - **hype** depends on nothing. It is where an app's pages and elements are
   written.
 - **groutcho** is a router with no DOM in it,

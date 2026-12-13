@@ -1,6 +1,7 @@
 import { relative, resolve } from "node:path";
 
 import docs from "@diso.io/doc/vite";
+import { diagram } from "@hello10/diagrams";
 import { defineConfig } from "vite-plus";
 
 const repo = resolve(import.meta.dirname, "../..");
@@ -25,5 +26,5 @@ function link(href: string, file: string): string {
 
 export default defineConfig({
 	server: { port: 5173, strictPort: true },
-	plugins: [docs({ site: "src/site.ts", link })],
+	plugins: [docs({ site: "src/site.ts", blocks: { dgrm: diagram }, link })],
 });

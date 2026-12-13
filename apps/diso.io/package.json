@@ -12,6 +12,7 @@
 	"dependencies": {
 		"@diso.io/doc": "workspace:*",
 		"@diso.io/groutcho": "workspace:*",
-		"@diso.io/hype": "workspace:*"
+		"@diso.io/hype": "workspace:*",
+		"@hello10/diagrams": "^0.2.1-beta.0"
 	}
 }
