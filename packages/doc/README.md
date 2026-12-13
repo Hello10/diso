@@ -238,9 +238,9 @@ The look is `@diso.io/doc/style.css`, in light and dark. The header has a
 choice of three: follow the device, light, or dark. It starts following the
 device, and a choice is kept for their next visit. Every site has it, so the sites of one family look like one
 family. A site changes it by setting `--docs-*` values on `:root`: its accent
-colour, its fonts, its widths. Text is `--docs-width` wide; a site with
-something wider to show, such as a drawing beside its source, gives the room
-for it as `--docs-wide`. What a site adds of its own is coloured with
+colour and its fonts. The layout is the same on every site: text is one
+width, and anything wider, such as a drawing beside its source, has the whole
+width of the page. What a site adds of its own is coloured with
 the same values, so it follows light and dark too. The site is drawn directly in
 the page, with no shadow root, so the page's own CSS applies to everything.
 
@@ -309,15 +309,16 @@ own tests.
 
 For a site with pages at `/` and `/guide`:
 
-```
+```dgrm
+filetree
 dist/
-  index.html     the page at /, with its content in it
-  guide.html     the page at /guide
-  404.html       the page for unknown addresses
-  index.md       the page at / as Markdown
+  index.html     # the page at /, with its content in it
+  guide.html     # the page at /guide
+  404.html       # the page for unknown addresses
+  index.md       # the page at / as Markdown
   guide.md
-  llms.txt       the site's title, description and pages, linked as Markdown
-  search.json    the text of every page, by heading, for the search box
+  llms.txt       # the site's title, description and pages, linked as Markdown
+  search.json    # the text of every page, by heading, for the search box
 ```
 
 - **For people and crawlers**, each HTML file holds the page's whole content,

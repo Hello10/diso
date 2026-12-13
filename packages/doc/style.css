@@ -199,13 +199,13 @@ p.docs-results {
 
 .docs-body {
 	display: grid;
-	/* The page is given the room: the columns beside it narrow with the window,
-	 * and the whole is as wide as the widest thing a page holds. */
+	/* The page is given the room: the columns beside it narrow with the window.
+	 * Every site has this one layout. */
 	grid-template-columns:
 		clamp(13rem, 18vw, 18rem) minmax(0, 1fr)
 		clamp(11rem, 14vw, 14rem);
 	align-items: start;
-	max-width: calc(37rem + var(--docs-wide, var(--docs-width)));
+	max-width: 117rem;
 	margin: 0 auto;
 }
 
@@ -314,16 +314,13 @@ p.docs-results {
 
 /*
  * Text is `--docs-width` wide on every site, and starts at the same place
- * beside the navigation. A site with something wider to show, such as a
- * drawing beside its source, gives the room for it as `--docs-wide`.
+ * beside the navigation. Anything else a page holds, such as a drawing
+ * beside its source, has the whole width of the page.
  */
-.docs-page article {
-	max-width: var(--docs-wide, var(--docs-width));
-}
 
 .docs-page
 	article
-	:is(h1, h2, h3, h4, h5, h6, p, ul, ol, pre, table, hr, blockquote) {
+	:is(h1, h2, h3, h4, h5, h6, p, ul, ol, pre, table, hr, blockquote, figure) {
 	max-width: var(--docs-width);
 }
 
