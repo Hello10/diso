@@ -4,8 +4,17 @@ import { highlight } from "./highlight";
 import type { Heading } from "./site";
 
 export interface MarkdownOptions {
-	/** Change how Markdown is read, such as drawing a kind of fenced block. */
-	markdown?: (md: MarkdownIt) => void;
+	/**
+	 * What a fenced code block becomes, by the first word of its info string.
+	 * Each is given the block's content and the rest of the info string, and
+	 * returns the HTML to put in its place: a drawing, or an element the page
+	 * brings alive.
+	 *
+	 * ```ts
+	 * blocks: { dgrm: diagram }
+	 * ```
+	 */
+	blocks?: Record<string, (content: string, info: string) => string>;
 	/**
 	 * Where a link in a Markdown file goes on the site. Given the link as
 	 * written and the file it is in. By default a link to another Markdown
@@ -31,6 +40,65 @@ function siteLink(href: string): string {
 	const page = /^(.*?)(?:(?:index|README)\.md|\.md)(#.*)?$/.exec(href);
 	if (!page) return href;
 	return `${page[1] || "./"}${page[2] ?? ""}`;
+}
+
+const COMMENT = /^\s*(?:<!--[\s\S]*?-->\s*)+$/;
+
+/** The Markdown reader: code coloured, a site's `blocks` drawn, a section for each second-level heading, and no comments. */
+function reader(blocks: NonNullable<MarkdownOptions["blocks"]>): MarkdownIt {
+	const md = new MarkdownIt({
+		highlight: (code, language) => highlight(code, language) ?? "",
+	});
+
+	const plain = md.renderer.rules.fence;
+	md.renderer.rules.fence = (tokens, index, options, env, self) => {
+		const token = tokens[index];
+		const [word = "", ...rest] = token?.info.trim().split(/\s+/) ?? [];
+		const block = Object.hasOwn(blocks, word) ? blocks[word] : undefined;
+		if (!token || !block) {
+			return plain?.(tokens, index, options, env, self) ?? "";
+		}
+		return `${block(token.content.replace(/\n$/, ""), rest.join(" "))}\n`;
+	};
+
+	// A paragraph that is only an HTML comment is a note to whoever edits the
+	// file, and is not shown.
+	md.core.ruler.push("comments", (state) => {
+		state.tokens = state.tokens.filter((token, index, tokens) => {
+			const inline =
+				token.type === "inline"
+					? token
+					: token.type === "paragraph_open"
+						? tokens[index + 1]
+						: token.type === "paragraph_close"
+							? tokens[index - 1]
+							: undefined;
+			return !(inline?.type === "inline" && COMMENT.test(inline.content));
+		});
+	});
+
+	// A second-level heading and what follows it, up to the next, are a section.
+	md.core.ruler.push("sections", (state) => {
+		const sectioned: typeof state.tokens = [];
+		let open = false;
+		const mark = (html: string) => {
+			const token = new state.Token("html_block", "", 0);
+			token.content = html;
+			sectioned.push(token);
+		};
+		for (const token of state.tokens) {
+			if (token.type === "heading_open" && token.tag === "h2") {
+				if (open) mark("</section>\n");
+				mark("<section>\n");
+				open = true;
+			}
+			sectioned.push(token);
+		}
+		if (open) mark("</section>\n");
+		state.tokens = sectioned;
+	});
+
+	return md;
 }
 
 /** Stands in the markup where a file the page shows will be named. */
@@ -61,10 +129,7 @@ export function readMarkdown(
 	file: string,
 	options: MarkdownOptions = {},
 ): Read {
-	const md = new MarkdownIt({
-		highlight: (code, language) => highlight(code, language) ?? "",
-	});
-	options.markdown?.(md);
+	const md = reader(options.blocks ?? {});
 	const link = options.link ?? siteLink;
 
 	const env = {};

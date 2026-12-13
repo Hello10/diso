@@ -238,9 +238,9 @@ The look is `@diso.io/doc/style.css`, in light and dark. The header has a
 choice of three: follow the device, light, or dark. It starts following the
 device, and a choice is kept for their next visit. Every site has it, so the sites of one family look like one
 family. A site changes it by setting `--docs-*` values on `:root`: its accent
-colour, its fonts, its widths. Text is `--docs-width` wide; a site with
-something wider to show, such as a drawing beside its source, gives the room
-for it as `--docs-wide`. What a site adds of its own is coloured with
+colour and its fonts. The layout is the same on every site: text is one
+width, and anything wider, such as a drawing beside its source, has the whole
+width of the page. What a site adds of its own is coloured with
 the same values, so it follows light and dark too. The site is drawn directly in
 the page, with no shadow root, so the page's own CSS applies to everything.
 
@@ -268,7 +268,7 @@ the types:
 | Option | |
 | --- | --- |
 | `site` | The module whose default export is the site, from the project root. |
-| `markdown` | A function given the [markdown-it](https://github.com/markdown-it/markdown-it) reader, to change how Markdown is read: drawing a kind of fenced block, for example. |
+| `blocks` | What a fenced code block becomes, by the first word of its info string: a function given the block's content and the rest of the info string, returning the HTML to put in its place. |
 | `link` | A function given a link as written and the file it is in, returning where it goes on the site. |
 
 In a Markdown page:
@@ -286,25 +286,39 @@ In a Markdown page:
   that is run, the names of functions and the types. It is done when the
   site is built, so the page downloads nothing for it. The colours are the
   `--docs-code-*` values.
+- A paragraph that is only an HTML comment is a note to whoever edits the
+  file, and is not shown.
+- A second-level heading and what follows it, up to the next, are a
+  `<section>`, for a site's CSS to lay out.
 
-A fenced block can become a live element: have `markdown` write a custom
-element for it, and define that element with hype. It is drawn when the site is
-built and comes alive in the page. `readMarkdown` and `slug`, from
-`@diso.io/doc/vite`, are there for a site's own tests.
+`blocks` is how a page shows something other than text: a drawing made from
+the block's content when the site is built, or a custom element, defined with
+hype, that is drawn at build and comes alive in the page.
+
+```ts
+docs({
+	site: "src/site.ts",
+	blocks: { dgrm: diagram },
+});
+```
+
+`readMarkdown` and `slug`, from `@diso.io/doc/vite`, are there for a site's
+own tests.
 
 ## What the build writes
 
 For a site with pages at `/` and `/guide`:
 
-```
+```dgrm
+filetree
 dist/
-  index.html     the page at /, with its content in it
-  guide.html     the page at /guide
-  404.html       the page for unknown addresses
-  index.md       the page at / as Markdown
+  index.html     # the page at /, with its content in it
+  guide.html     # the page at /guide
+  404.html       # the page for unknown addresses
+  index.md       # the page at / as Markdown
   guide.md
-  llms.txt       the site's title, description and pages, linked as Markdown
-  search.json    the text of every page, by heading, for the search box
+  llms.txt       # the site's title, description and pages, linked as Markdown
+  search.json    # the text of every page, by heading, for the search box
 ```
 
 - **For people and crawlers**, each HTML file holds the page's whole content,
