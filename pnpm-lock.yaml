@@ -47,6 +47,9 @@ importers:
       '@diso.io/hype':
         specifier: workspace:*
         version: link:../../packages/hype
+      '@hello10/diagrams':
+        specifier: ^1.0.0-beta.0
+        version: 1.0.0-beta.0
 
   apps/diso.mu: {}
 
@@ -327,6 +330,9 @@ packages:
     resolution: {integrity: sha512-MCD9dF82egKijT0TbheBvGs8/MSE3IijofN0EWPZ+TSNreFtGgeV0J70hSrcAcNxPqkZIcM4I/6oDlmIYlhOeA==}
     peerDependencies:
       vite-plus: '>=1.4.0'
+
+  '@hello10/diagrams@1.0.0-beta.0':
+    resolution: {integrity: sha512-kVpHp9WlAoQd6pau/05UjQH1c1fKlt/f6fyIWF75dFFjj+IbeAdmu7CEH83mAtJpVLuqmDKk73+m1I2T8MNwCw==}
 
   '@jridgewell/resolve-uri@3.1.2':
     resolution: {integrity: sha512-bRISgCIjP20/tbWSPWMEi54QVPRZExkuD9lJL+UIxUKtwVJA8wW1Trb1jMs1RFXo1CBTNZ/5hpC9QvmKWdopKw==}
@@ -1653,6 +1659,8 @@ snapshots:
   '@hello10/config-vite-plus@1.0.0(vite-plus@1.5.1(@types/node@26.2.0)(@vitest/ui@5.1.0)(esbuild@0.27.7)(happy-dom@21.0.4)(typescript@7.0.2)(yaml@2.9.0))':
     dependencies:
       vite-plus: 1.5.1(@types/node@26.2.0)(@vitest/ui@5.1.0)(esbuild@0.27.7)(happy-dom@21.0.4)(typescript@7.0.2)(yaml@2.9.0)
+
+  '@hello10/diagrams@1.0.0-beta.0': {}
 
   '@jridgewell/resolve-uri@3.1.2': {}
 
