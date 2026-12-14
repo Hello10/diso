@@ -58,8 +58,13 @@ Libraries version and publish together per family via **pnpm** (which rewrites
 
 ```bash
 pnpm version:beta    # bump prerelease across packages
-pnpm publish:beta    # verify (build + typecheck + lint + test), publish @beta
+pnpm publish:beta    # verify (build + typecheck + lint + test), publish @beta, then tag:latest
 pnpm publish:stable  # verify, publish @latest (stable)
+pnpm tag:latest      # point @latest at each package's current version
 ```
 
-Betas are opt-in for consumers: `npm install @diso.io/<pkg>@beta`.
+Until 1.0.0 every release is a beta, so `publish:beta` moves `latest` as well
+as `beta`: both name the newest version of every package, and a plain
+`npm install @diso.io/<pkg>` gets it. From 1.0.0 on, take `tag:latest` out of
+`publish:beta`. `publish:stable` moves `latest`, and betas are then opt-in:
+`npm install @diso.io/<pkg>@beta`.
