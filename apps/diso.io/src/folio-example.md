@@ -19,7 +19,7 @@ own file, so the three can be read, and changed, one at a time.
 
 ```dgrm
 filetree
-example/
+examples/folio/
   index.html            # the page that holds it
   vite.config.ts        # the build, which prints the PDF
   src/
@@ -38,7 +38,7 @@ example/
 Whose work it is, the projects in the order they are shown and printed, and
 the theme and chrome, each brought in from its own file.
 
-```file src/portfolio.ts
+```file folio src/portfolio.ts
 ```
 
 ## Pages
@@ -47,20 +47,20 @@ A project is a title and a function that draws its pages. This one is made of
 [starters](../../../packages/folio/README.md#pages), one call a page: each
 starter is used once, so the example shows what each looks like.
 
-```file src/projects/garden.ts
+```file folio src/projects/garden.ts
 ```
 
 This one leaves the starters behind. Its first page is drawn with `page`,
 which holds whatever it is given, and its second with `sheet`, which the
 starters are made of.
 
-```file src/projects/free.ts
+```file folio src/projects/free.ts
 ```
 
 The free page is laid out by its own CSS. Sizes in `cqw` are shares of the
 sheet's width, so it prints as it shows.
 
-```file src/projects/poster.css
+```file folio src/projects/poster.css
 ```
 
 ## Theme
@@ -69,7 +69,7 @@ sheet's width, so it prints as it shows.
 sizes and spacing, and the printed sheet: A4 here. What it leaves out keeps
 folio's own value.
 
-```file src/theme.ts
+```file folio src/theme.ts
 ```
 
 ## Chrome
@@ -79,20 +79,20 @@ pages on screen. Here the projects are listed down the side, the whole
 portfolio is one long scroll, there is a footer, and the line at the head of
 each sheet says something of its own.
 
-```file src/chrome.ts
+```file folio src/chrome.ts
 ```
 
 ## The page and the build
 
 The page holds one element, and its script gives folio the portfolio.
 
-```file index.html
+```file folio index.html
 ```
 
-```file src/main.ts
+```file folio src/main.ts
 ```
 
 The build writes each page as HTML and prints the PDF.
 
-```file vite.config.ts
+```file folio vite.config.ts
 ```

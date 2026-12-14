@@ -15,19 +15,40 @@ const packages = resolve(repo, "packages");
  */
 const EXAMPLE = "/folio/example/live/";
 
-/** The example's files. */
-const example = resolve(import.meta.dirname, "example");
+/** The examples' files, each example in a folder named for its package. */
+const examples = resolve(import.meta.dirname, "examples");
 
-/** The hype example's files. It runs in its own page of the docs. */
-const hypeExample = resolve(import.meta.dirname, "hype-example");
+/** The folio example, a site of its own that is shown in a frame. */
+const folioExample = resolve(examples, "folio");
+
+/** The hype example, which runs in its own page of the docs. */
+const hypeExample = resolve(examples, "hype");
+
+/** A block's example and the path of a file in it, from `<example> <path>`. */
+function named(info: string): { folder: string; path: string } {
+	const [name = "", path = ""] = info.split(/\s+/);
+	return { folder: resolve(examples, name), path };
+}
 
 const escape = (text: string): string =>
 	text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
 
-/** A block that is a file of an example in `folder`, named by its path there. */
-const file =
-	(folder: string) =>
-	(_content: string, path: string): string => {
+/**
+ * Blocks for the pages that walk through the examples.
+ *
+ * A `file` block is a file of an example, read when the page is built so the
+ * page cannot drift from what runs. It names the example, then the file:
+ *
+ *     ```file folio src/theme.ts
+ *     ```
+ *
+ * A `run` block is a file of markup from an example, placed in the page as it
+ * is, where the elements it names run. A `preview` block is the folio
+ * example, a site of its own, running in a frame.
+ */
+const blocks = {
+	file: (_content: string, info: string): string => {
+		const { folder, path } = named(info);
 		const code = readFileSync(resolve(folder, path), "utf8").trimEnd();
 		const language = path.split(".").pop() ?? "";
 		// Drawn as any fenced block of the page is, so it is coloured the same.
@@ -36,27 +57,12 @@ const file =
 			path,
 		).markup.join("");
 		return `<figure class="example-file"><figcaption>${escape(path)}</figcaption>${drawn}</figure>`;
-	};
+	},
 
-/**
- * Blocks for the pages that walk through the examples.
- *
- * A `file` block is a file of the folio example, and a `hypefile` block one
- * of the hype example, read when the page is built so the page cannot drift
- * from what runs:
- *
- *     ```file src/theme.ts
- *     ```
- *
- * A `preview` block is the folio example itself, running in a frame. A `run`
- * block is a file of markup from the hype example, placed in the page as it
- * is, where the elements it names run.
- */
-const blocks = {
-	file: file(example),
-	hypefile: file(hypeExample),
-	run: (_content: string, path: string): string =>
-		`<div class="example-run">${readFileSync(resolve(hypeExample, path), "utf8")}</div>`,
+	run: (_content: string, info: string): string => {
+		const { folder, path } = named(info);
+		return `<div class="example-run">${readFileSync(resolve(folder, path), "utf8")}</div>`;
+	},
 	preview: (_content: string, title: string): string =>
 		`<iframe class="example-preview" src="${EXAMPLE}" title="${escape(title)}" loading="lazy"></iframe>`,
 };
@@ -74,7 +80,7 @@ function link(href: string, file: string): string {
 	const end = fragment ? `#${fragment}` : "";
 	// The folio example is served by this site, running.
 	// The example has a page of its own here.
-	if (target === example) return `/folio/example${end}`;
+	if (target === folioExample) return `/folio/example${end}`;
 	if (target === hypeExample) return `/hype/example${end}`;
 	if (within === "" || within.startsWith("..") || /\.\w+$/.test(within)) {
 		return `https://github.com/Hello10/diso/blob/main/${relative(repo, resolve(file, "..", path))}${end}`;
@@ -88,7 +94,7 @@ function link(href: string, file: string): string {
  * its script read from the example's folder.
  */
 function exampleWhileDeveloping(): Plugin {
-	const folder = example;
+	const folder = folioExample;
 	return {
 		name: "folio-example",
 		apply: "serve",
@@ -132,7 +138,7 @@ export default defineConfig({
 		// Prints the example's PDF when its link is followed while developing.
 		{
 			...folio({
-				portfolio: resolve(import.meta.dirname, "example/src/portfolio.ts"),
+				portfolio: resolve(folioExample, "src/portfolio.ts"),
 			}),
 			apply: "serve",
 		},

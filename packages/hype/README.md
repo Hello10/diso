@@ -18,7 +18,7 @@ define("x-counter", { props: { start: 0 } }, ({ start }) => {
 <x-counter start="3"></x-counter>
 ```
 
-**[See the example](../../apps/diso.io/hype-example): a small app, running, with its code.**
+**[See the example](../../apps/diso.io/examples/hype): a small app, running, with its code.**
 
 ## Signals
 

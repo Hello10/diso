@@ -54,8 +54,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/hype
       '@hello10/diagrams':
-        specifier: ^1.0.0-beta.0
-        version: 1.0.0-beta.0
+        specifier: ^1.0.0-beta.2
+        version: 1.0.0-beta.2
     devDependencies:
       playwright-core:
         specifier: ^1.57.0
@@ -203,8 +203,8 @@ packages:
     peerDependencies:
       vite-plus: '>=1.4.0'
 
-  '@hello10/diagrams@1.0.0-beta.0':
-    resolution: {integrity: sha512-kVpHp9WlAoQd6pau/05UjQH1c1fKlt/f6fyIWF75dFFjj+IbeAdmu7CEH83mAtJpVLuqmDKk73+m1I2T8MNwCw==}
+  '@hello10/diagrams@1.0.0-beta.2':
+    resolution: {integrity: sha512-+i6pg4h8QU74VzIaU3hXoDJJi9g116cOAquccEKvq6vqvrt5tevM39q0FwTLdA3uCe8v+8BtFniPwZuqHfxFiA==}
 
   '@jridgewell/resolve-uri@3.1.2':
     resolution: {integrity: sha512-bRISgCIjP20/tbWSPWMEi54QVPRZExkuD9lJL+UIxUKtwVJA8wW1Trb1jMs1RFXo1CBTNZ/5hpC9QvmKWdopKw==}
@@ -1454,7 +1454,7 @@ snapshots:
     dependencies:
       vite-plus: 1.5.1(@types/node@26.2.0)(@vitest/ui@5.1.0)(happy-dom@21.0.4)(typescript@7.0.2)(yaml@2.9.0)
 
-  '@hello10/diagrams@1.0.0-beta.0': {}
+  '@hello10/diagrams@1.0.0-beta.2': {}
 
   '@jridgewell/resolve-uri@3.1.2': {}
 

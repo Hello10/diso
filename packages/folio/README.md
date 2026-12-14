@@ -9,7 +9,7 @@ cannot: video, and live elements.
 It is built the way [doc](../doc) builds a docs site: the build writes every
 page as HTML with its content in it.
 
-**[See the example](../../apps/diso.io/example): a whole portfolio, running, with its code.**
+**[See the example](../../apps/diso.io/examples/folio): a whole portfolio, running, with its code.**
 
 ```sh
 npm install @diso.io/folio @diso.io/hype @diso.io/groutcho playwright-core
@@ -140,7 +140,7 @@ on its own. None depends on another, and each can be left alone.
 | [Theme](#theme) | Type, colour, sizes, spacing, the sheet. | `portfolio.theme`. |
 | [Chrome](#chrome) | Navigation, scrolling, sections, header, footer. | `portfolio.chrome`. |
 
-[The example portfolio](../../apps/diso.io/example) uses all three: one of each starter, a
+[The example portfolio](../../apps/diso.io/examples/folio) uses all three: one of each starter, a
 page drawn freely, a serif theme on A4, and a side navigation over one long
 scroll. Its page shows it running beside each of its files.
 

@@ -5,7 +5,7 @@ a list of tasks. It uses each part of hype once: signals for what it knows,
 `html` templates for what it shows, and two custom elements that read the same
 signal. Every file below is the file that runs.
 
-```run index.html
+```run hype index.html
 ```
 
 Tick a task, and the count under the list changes. The count is drawn by a
@@ -15,7 +15,7 @@ second element that knows nothing of the first.
 
 ```dgrm
 filetree
-hype-example/
+examples/hype/
   index.html            # the markup that holds it
   src/
     main.ts             # defines the elements
@@ -30,7 +30,7 @@ hype-example/
 any element. `left` is worked out from them. Nothing here knows what is
 drawn, so it can be used, and tested, without a page.
 
-```hypefile src/tasks.ts
+```file hype src/tasks.ts
 ```
 
 ## The list
@@ -44,7 +44,7 @@ change, and only the list is redrawn.
 Its styles are its own. Giving `styles` draws the element in a shadow root,
 so this page's CSS does not reach in and the element's does not leak out.
 
-```hypefile src/task-list.ts
+```file hype src/task-list.ts
 ```
 
 ## The count
@@ -52,7 +52,7 @@ so this page's CSS does not reach in and the element's does not leak out.
 A second element reads `left`. The two elements share nothing but the signal,
 and that is all they need: whichever changes the tasks, both are redrawn.
 
-```hypefile src/tasks-left.ts
+```file hype src/tasks-left.ts
 ```
 
 ## The page
@@ -60,8 +60,8 @@ and that is all they need: whichever changes the tasks, both are redrawn.
 The script defines the elements, and the markup uses them as it would any
 other tag.
 
-```hypefile src/main.ts
+```file hype src/main.ts
 ```
 
-```hypefile index.html
+```file hype index.html
 ```

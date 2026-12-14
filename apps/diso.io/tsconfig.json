@@ -4,5 +4,5 @@
 		"noEmit": true,
 		"types": ["node", "vite-plus/client", "@diso.io/doc/markdown"]
 	},
-	"include": ["src", "example", "hype-example", "vite.config.ts"]
+	"include": ["src", "examples", "vite.config.ts"]
 }
