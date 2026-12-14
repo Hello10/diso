@@ -171,6 +171,8 @@ export function docs(site: Site): void {
 				// A link to a place on this page is the browser's to follow, and so is one to a file.
 				if (to.pathname === window.location.pathname && to.hash) return;
 				if (/\.\w+$/.test(to.pathname)) return;
+				// So is one to something else the site's host serves beside the docs.
+				if (!routes[to.pathname.replace(/(.)\/$/, "$1")]) return;
 				event.preventDefault();
 				go(`${to.pathname}${to.search}${to.hash}`);
 			};
@@ -250,7 +252,18 @@ export function docs(site: Site): void {
 
 			return html`
 				<header class="docs-header">
-					<a class="docs-title" href="/">${site.title}</a>
+					<div class="docs-brand">
+						${
+							site.logo
+								? html`<a
+										class=${site.logo.invert ? "docs-logo docs-logo-invert" : "docs-logo"}
+										href=${site.logo.href ?? "/"}
+										><img src=${site.logo.src} alt=${site.logo.alt}
+									/></a>`
+								: nothing
+						}
+						<a class="docs-title" href="/">${site.title}</a>
+					</div>
 					${search(host)}
 					<nav>
 						${(site.links ?? []).map(

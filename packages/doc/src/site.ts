@@ -53,6 +53,21 @@ export interface Page extends Partial<Omit<Content, "markdown">> {
 	unlisted?: boolean;
 }
 
+/**
+ * A small mark shown beside the title in the header, such as the logo of who
+ * makes what the site documents. Doc has none of its own.
+ */
+export interface Logo {
+	/** The image's address. */
+	src: string;
+	/** What the image is, for a reader who cannot see it. */
+	alt: string;
+	/** Where it goes when followed, such as the maker's site. The start page unless given. */
+	href?: string;
+	/** `true` for a dark mark of one colour, which is then drawn light in the dark theme. */
+	invert?: boolean;
+}
+
 /** A link in the site's header, such as its repository. */
 export interface Link {
 	label: string;
@@ -80,6 +95,8 @@ export interface Site {
 	description?: string;
 	pages: Array<Page | Group>;
 	links?: Link[];
+	/** A small mark beside the title in the header. None unless given. */
+	logo?: Logo;
 }
 
 /** One part of a page as search reads it: a heading and the text under it. */

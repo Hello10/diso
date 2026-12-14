@@ -1,10 +1,17 @@
 import { html, renderToString } from "@diso.io/hype";
 
-import { NOT_FOUND, type Portfolio, PRINT, tabTitle } from "./portfolio";
+import {
+	addressOf,
+	NOT_FOUND,
+	type Portfolio,
+	PRINT,
+	tabTitle,
+} from "./portfolio";
 import { contentOf, folio } from "./shell";
 
 /** One page of a portfolio as markup. */
 export interface RenderedPage {
+	/** The page's path within the portfolio, without the portfolio's `base`. */
 	path: string;
 	/** The title the browser tab shows. */
 	title: string;
@@ -35,7 +42,9 @@ export async function renderPages(
 	];
 	return pages.map((page) => ({
 		...page,
-		html: renderToString(html`<diso-folio path=${page.path}></diso-folio>`)
+		html: renderToString(
+			html`<diso-folio path=${addressOf(portfolio, page.path)}></diso-folio>`,
+		)
 			.replace(OPEN, "")
 			.replace(CLOSE, ""),
 	}));

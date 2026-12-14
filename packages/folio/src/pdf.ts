@@ -12,8 +12,12 @@ import { extname, join, normalize, resolve } from "node:path";
 import { LETTER_LANDSCAPE, PRINT, type Sheet } from "./portfolio";
 
 export interface PdfOptions {
-	/** The built site: the folder holding `print.html`. */
-	dir: string;
+	/** The built site: the folder holding `print.html`. Give this or `url`. */
+	dir?: string;
+	/** A running site to print from instead, such as the dev server: its origin. */
+	url?: string;
+	/** Where on the site the portfolio is served, such as `/work`. The root unless given. */
+	base?: string;
 	/** Where to write the PDF. */
 	out: string;
 	/** The printed sheet. Landscape US Letter unless given. */
@@ -23,8 +27,8 @@ export interface PdfOptions {
 	/** Fail when the PDF is larger than this many bytes. */
 	maxBytes?: number;
 	/**
-	 * The browser to print with. Unless given, Playwright's own Chromium, then
-	 * Google Chrome, then the `FOLIO_CHROME` environment variable's path.
+	 * The browser to print with. Unless given, the `FOLIO_CHROME` environment
+	 * variable's path, then Playwright's own Chromium, then Google Chrome.
 	 */
 	executablePath?: string;
 }
@@ -55,9 +59,13 @@ const TYPES: Record<string, string> = {
 };
 
 /** Serves a built site the way its host does: `/guide` from `guide.html`. */
-function serve(dir: string): Promise<Server> {
+function serve(dir: string, base = ""): Promise<Server> {
 	const server = createServer((request, response) => {
-		const path = decodeURIComponent((request.url ?? "/").split("?")[0] ?? "/");
+		const asked = decodeURIComponent((request.url ?? "/").split("?")[0] ?? "/");
+		// The folder holds the portfolio, which the site serves under its base.
+		const path = asked.startsWith(base)
+			? asked.slice(base.length) || "/"
+			: asked;
 		const tries =
 			path === "/"
 				? ["index.html"]
@@ -117,14 +125,23 @@ export async function printPdf(options: PdfOptions): Promise<Printed> {
 			`folio: found no browser to print the PDF with. Install Google Chrome, run \`npx playwright install chromium\`, or set FOLIO_CHROME to a Chromium's path. (${String(failure)})`,
 		);
 	}
-	const server = await serve(options.dir);
+	if (!options.dir && !options.url) {
+		await browser.close();
+		throw new Error(
+			"folio: printPdf needs the built site's `dir` or a running site's `url`",
+		);
+	}
+	const base = (options.base ?? "").replace(/\/+$/, "");
+	const server = options.dir ? await serve(options.dir, base) : undefined;
 	try {
-		const { port } = server.address() as AddressInfo;
+		const origin = server
+			? `http://127.0.0.1:${(server.address() as AddressInfo).port}`
+			: (options.url as string).replace(/\/$/, "");
 		const page = await browser.newPage();
 		await page.emulateMedia({ media: "print" });
-		await page.goto(`http://127.0.0.1:${port}${PRINT}`, {
-			waitUntil: "networkidle",
-		});
+		await page.goto(`${origin}${base}${PRINT}`, { waitUntil: "networkidle" });
+		// A site not yet built draws its sheets in the page: wait for them.
+		await page.waitForSelector(".folio-sheet");
 		await page.evaluate(async () => {
 			await document.fonts.ready;
 			await Promise.all(
@@ -147,7 +164,7 @@ export async function printPdf(options: PdfOptions): Promise<Printed> {
 		writeFileSync(options.out, pdf);
 	} finally {
 		await browser.close();
-		server.close();
+		server?.close();
 	}
 	const written = readFileSync(options.out);
 	const printed = {

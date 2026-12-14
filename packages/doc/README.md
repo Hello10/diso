@@ -41,6 +41,10 @@ const site: Site = {
 export default site;
 ```
 
+`links` are shown in the header. `logo`, an image's `src`, its `alt` and an
+`href`, is a small mark beside the title, such as its maker's, linked to
+their site. `invert: true` draws a dark mark light in the dark theme.
+
 `pages` holds pages and groups of pages. A group is a title and its own
 `pages`, and can hold groups, as deep as the site needs. The navigation lists
 them in the order written and never sorts, so put first what most readers

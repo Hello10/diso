@@ -69,6 +69,34 @@ diso-docs a {
 	background: var(--docs-background);
 }
 
+.docs-brand {
+	display: flex;
+	align-items: center;
+	gap: 0.6rem;
+}
+
+.docs-logo {
+	display: flex;
+	flex: none;
+}
+
+.docs-logo img {
+	display: block;
+	height: 1.75rem;
+	width: auto;
+}
+
+/* A dark mark of one colour, drawn light where the page is dark. */
+:root[data-theme="dark"] .docs-logo-invert img {
+	filter: invert(1);
+}
+
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme="light"]) .docs-logo-invert img {
+		filter: invert(1);
+	}
+}
+
 .docs-header .docs-title {
 	color: var(--docs-text);
 	font-weight: 700;

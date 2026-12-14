@@ -4,6 +4,8 @@ import bark from "../../../packages/bark/README.md";
 import barkReference from "../../../packages/bark/src/index.ts?reference";
 import doc from "../../../packages/doc/README.md";
 import docReference from "../../../packages/doc/src/index.ts?reference";
+import folio from "../../../packages/folio/README.md";
+import folioReference from "../../../packages/folio/src/index.ts?reference";
 import groutchoCore from "../../../packages/groutcho/core/README.md";
 import groutchoCoreReference from "../../../packages/groutcho/core/src/index.ts?reference";
 import groutcho from "../../../packages/groutcho/hype/README.md";
@@ -15,7 +17,9 @@ import groutchoReactReference from "../../../packages/groutcho/react/src/index.t
 import routing from "../../../packages/groutcho/README.md";
 import hype from "../../../packages/hype/README.md";
 import hypeReference from "../../../packages/hype/src/index.ts?reference";
+import folioExample from "./folio-example.md";
 import home from "./home.md";
+import hello10 from "./images/hello10.png";
 
 /** A package's name, linked to its page on npm. */
 const npm = (name: string): Link => ({
@@ -26,7 +30,14 @@ const npm = (name: string): Link => ({
 const site: Site = {
 	title: "@diso.io",
 	description:
-		"Libraries for building web apps under the @diso.io scope: hype (signals, templates and custom elements), groutcho (routing), bark (logs, timing and errors) and doc (docs sites).",
+		"Libraries for building web apps under the @diso.io scope: hype (signals, templates and custom elements), groutcho (routing), bark (logs, timing and errors), doc (docs sites) and folio (portfolio sites printed to PDF).",
+	// Who makes diso, linked back to.
+	logo: {
+		src: hello10,
+		alt: "Hello10",
+		href: "https://hello10.com",
+		invert: true,
+	},
 	links: [
 		{ label: "npm", href: "https://www.npmjs.com/org/diso.io" },
 		{ label: "GitHub", href: "https://github.com/Hello10/diso" },
@@ -112,6 +123,15 @@ const site: Site = {
 			pages: [
 				{ path: "/doc", ...doc, title: "Guide" },
 				{ path: "/doc/reference", ...docReference, title: "Reference" },
+			],
+		},
+		{
+			title: "folio",
+			link: npm("@diso.io/folio"),
+			pages: [
+				{ path: "/folio", ...folio, title: "Guide" },
+				{ path: "/folio/example", ...folioExample, title: "Example" },
+				{ path: "/folio/reference", ...folioReference, title: "Reference" },
 			],
 		},
 	],

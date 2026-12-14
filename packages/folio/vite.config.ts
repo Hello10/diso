@@ -9,14 +9,6 @@ export default defineConfig({
 		target: "es2022",
 		// Keep dist/*.js and dist/*.d.ts, which package.json exports.
 		fixedExtension: false,
-		external: [
-			"@diso.io/doc",
-			"@diso.io/doc/vite",
-			"@diso.io/hype",
-			"@diso.io/groutcho",
-			"markdown-it",
-			"playwright-core",
-			"vite",
-		],
+		external: ["@diso.io/hype", "@diso.io/groutcho", "playwright-core", "vite"],
 	},
 });

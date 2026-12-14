@@ -42,7 +42,7 @@ describe("renderPages", async () => {
 
 	it("lists only listed projects on the cover", () => {
 		expect(at("/")).toContain("Ada");
-		expect(at("/")).toContain('href="/one"');
+		expect(at("/")).toContain('href="/#one"');
 		expect(at("/")).not.toContain('<a href="/end"');
 	});
 
@@ -55,7 +55,9 @@ describe("renderPages", async () => {
 	});
 
 	it("heads a project's sheets with its number and title", () => {
-		expect(at("/one")).toContain("--folio-number: &quot;01&quot;");
-		expect(at("/one")).toContain("--folio-project: &quot;One&quot;");
+		expect(at("/one")).toContain(
+			"--folio-running-left: &quot;01\u2003One&quot;",
+		);
+		expect(at("/one")).toContain("--folio-running-right: &quot;2025&quot;");
 	});
 });

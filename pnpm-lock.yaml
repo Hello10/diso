@@ -41,6 +41,9 @@ importers:
       '@diso.io/doc':
         specifier: workspace:*
         version: link:../../packages/doc
+      '@diso.io/folio':
+        specifier: workspace:*
+        version: link:../../packages/folio
       '@diso.io/groutcho':
         specifier: workspace:*
         version: link:../../packages/groutcho/hype
@@ -50,6 +53,10 @@ importers:
       '@hello10/diagrams':
         specifier: ^1.0.0-beta.0
         version: 1.0.0-beta.0
+    devDependencies:
+      playwright-core:
+        specifier: ^1.57.0
+        version: 1.66.0
 
   apps/diso.mu: {}
 
@@ -83,15 +90,6 @@ importers:
 
   packages/folio:
     dependencies:
-      '@diso.io/doc':
-        specifier: workspace:^
-        version: link:../doc
-      '@types/markdown-it':
-        specifier: ^14.1.2
-        version: 14.2.0
-      markdown-it:
-        specifier: ^14.1.0
-        version: 14.3.3
       vite:
         specifier: npm:@voidzero-dev/vite-plus-core@1.5.1
         version: '@voidzero-dev/vite-plus-core@1.5.1(@types/node@26.2.0)(esbuild@0.27.7)(typescript@7.0.2)(yaml@2.9.0)'

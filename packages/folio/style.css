@@ -1,6 +1,7 @@
 /*
- * The look of <diso-folio>. A portfolio changes it by setting the --folio-*
- * values on :root, or by writing its own rules after this file.
+ * The look of <diso-folio>. What is here is plain on purpose: no brand's
+ * colour or face. A portfolio gives its own with `theme`, by setting the
+ * --folio-* values on :root, or by writing its own rules after this file.
  *
  * Every sheet is measured against its own width (cqw), so a sheet on screen
  * is the printed page at another size: what the PDF shows is what the site
@@ -13,8 +14,8 @@
 	--folio-line: #e2e2e2;
 	--folio-paper: #fff;
 	--folio-desk: #f1f1ef;
-	--folio-accent: #3299f6;
-	--folio-font: "Helvetica Neue", Helvetica, Arial, sans-serif;
+	--folio-accent: #555;
+	--folio-font: system-ui, sans-serif;
 	--folio-display: var(--folio-font);
 	--folio-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 	--folio-header: 3.25rem;
@@ -22,6 +23,16 @@
 	--folio-screen: 72rem;
 	/* The margin inside a sheet, as a share of its width. */
 	--folio-margin: 4.5cqw;
+	/* The room between a sheet's words and its pictures. */
+	--folio-gap: 4cqw;
+	/* Sizes: the base against the sheet's width, the rest against the base. */
+	--folio-base: 1.45cqw;
+	--folio-h1: 3.6em;
+	--folio-h2: 2em;
+	--folio-h3: 1.1em;
+	--folio-caption: 0.8em;
+	/* How wide the navigation is when it is down the side. */
+	--folio-side: 15rem;
 }
 
 body {
@@ -30,6 +41,10 @@ body {
 
 diso-folio {
 	display: block;
+}
+
+/* A theme sets its values here, so everything that reads them is inside. */
+.folio {
 	min-height: 100vh;
 	color: var(--folio-text);
 	background: var(--folio-desk);
@@ -52,16 +67,36 @@ diso-folio a:hover {
 	position: sticky;
 	top: 0;
 	z-index: 1;
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 1.5rem;
+	/* The author, the projects, and the PDF, which keeps the upper right. */
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr) auto;
+	align-items: first baseline;
+	align-content: center;
+	gap: 0.6rem 1.5rem;
 	box-sizing: border-box;
 	min-height: var(--folio-header);
 	padding: 0.5rem 1.5rem;
 	background: color-mix(in srgb, var(--folio-desk) 92%, transparent);
 	backdrop-filter: blur(8px);
 	font-size: 0.9rem;
+}
+
+.folio-brand {
+	display: flex;
+	align-items: center;
+	gap: 0.6rem;
+	min-width: 0;
+}
+
+.folio-logo {
+	display: flex;
+	flex: none;
+}
+
+.folio-logo img {
+	display: block;
+	height: 1.75rem;
+	width: auto;
 }
 
 .folio-header .folio-title {
@@ -73,6 +108,7 @@ diso-folio a:hover {
 .folio-header nav {
 	display: flex;
 	flex-wrap: wrap;
+	align-items: center;
 	gap: 0.4rem 1.25rem;
 	justify-content: flex-end;
 }
@@ -82,13 +118,51 @@ diso-folio a:hover {
 	color: var(--folio-quiet);
 }
 
-.folio-header nav a[aria-current="page"] {
+.folio-header nav a[aria-current] {
 	color: var(--folio-text);
 }
 
+/* Each project is numbered, across the top or down the side. */
+.folio-header nav {
+	counter-reset: project;
+}
+
+.folio-header nav a {
+	counter-increment: project;
+}
+
+.folio-header nav a::before {
+	content: counter(project, decimal-leading-zero);
+	margin-right: 0.5em;
+	font-variant-numeric: tabular-nums;
+}
+
+/* The PDF: an outlined button, with an arrow down to a tray. */
 .folio-header .folio-pdf {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.45em;
+	padding: 0.35em 0.8em;
+	border: 1px solid currentColor;
+	border-radius: 2px;
+	background: none;
+	text-decoration: none;
 	color: var(--folio-text);
-	font-weight: 700;
+	line-height: 1.2;
+	white-space: nowrap;
+}
+
+.folio-header .folio-pdf::before {
+	content: "";
+	width: 1em;
+	height: 1em;
+	background: currentColor;
+	mask: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="black" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v8M4.5 6.5 8 10l3.5-3.5M2.5 13.5h11"/></svg>')
+		center / contain no-repeat;
+}
+
+.folio-header .folio-pdf:hover {
+	color: var(--folio-accent);
 }
 
 /* The sheets: pages of the portfolio, on screen and on paper. */
@@ -119,25 +193,27 @@ diso-folio a:hover {
 
 /* Inside a sheet everything is measured against its width. */
 .folio-sheet > * {
-	font-size: 1.45cqw;
+	font-size: var(--folio-base);
 	line-height: 1.45;
 }
 
 .folio-sheet {
 	padding: calc(var(--folio-margin) * 1.25) var(--folio-margin)
 		var(--folio-margin);
-	gap: 4cqw;
+	gap: var(--folio-gap);
 	grid-template-rows: minmax(0, 1fr);
 }
 
 /* A project's sheets are headed with its number, title, and what it was. */
+.folio-no-running .folio-project .folio-sheet::before,
+.folio-no-running .folio-project .folio-sheet::after,
 .folio-project.folio-unlisted .folio-sheet::before,
 .folio-project.folio-unlisted .folio-sheet::after {
 	content: none;
 }
 
 .folio-project .folio-sheet::before {
-	content: var(--folio-number) "\2003" var(--folio-project);
+	content: var(--folio-running-left);
 	position: absolute;
 	top: calc(var(--folio-margin) * 0.55);
 	left: var(--folio-margin);
@@ -148,7 +224,7 @@ diso-folio a:hover {
 }
 
 .folio-project .folio-sheet::after {
-	content: var(--folio-meta);
+	content: var(--folio-running-right);
 	position: absolute;
 	top: calc(var(--folio-margin) * 0.55);
 	right: var(--folio-margin);
@@ -177,17 +253,17 @@ diso-folio a:hover {
 }
 
 .folio-sheet h1 {
-	font-size: 3.6em;
+	font-size: var(--folio-h1);
 	margin: 0 0 0.35em;
 }
 
 .folio-sheet h2 {
-	font-size: 2em;
+	font-size: var(--folio-h2);
 	margin: 0 0 0.5em;
 }
 
 .folio-sheet h3 {
-	font-size: 1.1em;
+	font-size: var(--folio-h3);
 	margin: 1.2em 0 0.3em;
 	letter-spacing: 0;
 }
@@ -296,7 +372,7 @@ diso-folio a:hover {
 
 .folio-figure figcaption {
 	flex: none;
-	font-size: 0.8em;
+	font-size: var(--folio-caption);
 	color: var(--folio-quiet);
 }
 
@@ -310,12 +386,16 @@ diso-folio a:hover {
 
 /* Words beside pictures: the default when a sheet has both. */
 .folio-sheet[data-layout="split"] {
-	grid-template-columns: minmax(0, 34fr) minmax(0, 66fr);
+	grid-template-columns:
+		minmax(0, var(--folio-words, 34fr))
+		minmax(0, var(--folio-pictures, 66fr));
 }
 
 /* Pictures beside words, the other way round. */
 .folio-sheet[data-layout="split-right"] {
-	grid-template-columns: minmax(0, 66fr) minmax(0, 34fr);
+	grid-template-columns:
+		minmax(0, var(--folio-pictures, 66fr))
+		minmax(0, var(--folio-words, 34fr));
 }
 
 .folio-sheet[data-layout="split-right"] .folio-words {
@@ -349,7 +429,7 @@ diso-folio a:hover {
 
 /* Words only, in two columns. */
 .folio-sheet[data-layout="text"] .folio-words {
-	column-count: 2;
+	column-count: var(--folio-text-columns, 2);
 	column-gap: 4cqw;
 }
 
@@ -366,8 +446,15 @@ diso-folio a:hover {
 	grid-area: 1 / 1;
 }
 
+.folio-sheet[data-layout="full"] .folio-figure {
+	height: 100%;
+}
+
 .folio-sheet[data-layout="full"] .folio-media img,
 .folio-sheet[data-layout="full"] .folio-media video {
+	flex: 1;
+	height: 100%;
+	max-height: none;
 	object-fit: cover;
 	object-position: center;
 }
@@ -392,6 +479,78 @@ diso-folio a:hover {
 	z-index: 1;
 	padding: 0.3em 0.6em;
 	background: var(--folio-paper);
+}
+
+/* A grid told how many columns to keep wraps into rows of them. */
+.folio-sheet[data-layout="grid"][style*="--folio-columns"] .folio-media,
+.folio-sheet[data-layout="gallery"] .folio-media {
+	grid-template-columns: repeat(var(--folio-columns, 3), minmax(0, 1fr));
+	grid-template-rows: none;
+	grid-auto-rows: minmax(0, 1fr);
+	grid-auto-flow: row;
+}
+
+.folio-sheet[data-layout="gallery"] .folio-media > :first-child {
+	grid-column: auto;
+}
+
+/* A project's opening page: its title large at the foot, pictures above if any. */
+.folio-sheet[data-layout="title"] {
+	grid-template-rows: minmax(0, 1fr) auto;
+}
+
+.folio-sheet[data-layout="title"] .folio-words {
+	grid-row: 2;
+	max-width: 70%;
+}
+
+.folio-sheet[data-layout="title"] .folio-media {
+	grid-row: 1;
+}
+
+.folio-sheet[data-layout="title"] h1 {
+	font-size: calc(var(--folio-h1) * 1.5);
+}
+
+.folio-sheet[data-layout="title"] p {
+	font-size: 1.25em;
+	color: var(--folio-quiet);
+}
+
+.folio-kicker {
+	font-size: 0.8em;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: var(--folio-quiet);
+}
+
+/* A sentence alone on the sheet. */
+.folio-sheet[data-layout="quote"] .folio-words {
+	align-self: center;
+	max-width: 80%;
+}
+
+.folio-sheet[data-layout="quote"] blockquote {
+	padding: 0;
+	border: 0;
+	font-family: var(--folio-display);
+	font-size: 3.2em;
+	line-height: 1.15;
+	letter-spacing: -0.01em;
+}
+
+.folio-sheet[data-layout="quote"] .folio-by {
+	color: var(--folio-quiet);
+}
+
+/* A page drawn freely fills the sheet; with bleed it runs to the edges. */
+.folio-sheet.folio-bleed {
+	padding: 0;
+}
+
+.folio-project .folio-sheet.folio-bleed::before,
+.folio-project .folio-sheet.folio-bleed::after {
+	z-index: 1;
 }
 
 /* The cover. */
@@ -431,6 +590,7 @@ diso-folio a:hover {
 }
 
 .folio-cover .folio-index li {
+	display: flex;
 	counter-increment: project;
 }
 
@@ -546,12 +706,164 @@ diso-folio a:hover {
 	text-align: right;
 }
 
+.folio-footer {
+	width: min(calc(100% - 3rem), var(--folio-screen));
+	margin: 0 auto;
+	padding: 1.5rem 0 3rem;
+	border-top: 1px solid var(--folio-line);
+	font-size: 0.85rem;
+	color: var(--folio-quiet);
+}
+
+/*
+ * Every project on one page: where one begins, a line says so. It is as wide
+ * as a sheet and is not one, so the PDF has none.
+ */
+.folio-divider {
+	display: none;
+}
+
+.folio-sections-single .folio-divider {
+	display: flex;
+	align-items: baseline;
+	gap: 1rem;
+	box-sizing: border-box;
+	width: min(100%, var(--folio-screen));
+	margin-top: 2.5rem;
+	padding: 0 0 0.75rem;
+	border-bottom: 1px solid var(--folio-text);
+	font-family: var(--folio-display);
+	color: var(--folio-text);
+	scroll-margin-top: calc(var(--folio-header) + 1rem);
+	scroll-snap-align: none;
+}
+
+.folio-divider-number {
+	font-size: 0.9rem;
+	font-variant-numeric: tabular-nums;
+	color: var(--folio-quiet);
+}
+
+.folio-divider-title {
+	font-size: 1.5rem;
+	font-weight: 700;
+	line-height: 1.15;
+}
+
+.folio-divider-what {
+	margin-left: auto;
+	font-size: 0.75rem;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--folio-quiet);
+	text-align: right;
+}
+
+.folio-sections-single .folio-unlisted .folio-sheet:first-child {
+	scroll-margin-top: calc(var(--folio-header) + 1rem);
+}
+
+/* One sheet at a time, fitted to the window. */
+@media screen and (min-width: 641px) {
+	html:has(.folio-flow-paged) {
+		scroll-snap-type: y mandatory;
+	}
+
+	.folio-flow-paged .folio-sheets {
+		gap: 14vh;
+		padding-block: 7vh;
+	}
+
+	.folio-flow-paged .folio-sheet {
+		width: min(
+			100%,
+			var(--folio-screen),
+			calc(
+				(100vh - var(--folio-header) - 4rem) *
+					var(--folio-sheet-ratio, 11 / 8.5)
+			)
+		);
+		scroll-snap-align: center;
+		scroll-margin-top: var(--folio-header);
+	}
+
+	.folio-flow-paged .folio-turn,
+	.folio-flow-paged .folio-footer {
+		scroll-snap-align: end;
+	}
+}
+
+/* The navigation down the side. */
+@media screen and (min-width: 1200px) {
+	.folio-nav-side {
+		display: grid;
+		grid-template-columns: var(--folio-side) minmax(0, 1fr);
+	}
+
+	.folio-nav-side .folio-header {
+		position: sticky;
+		top: 0;
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		justify-content: flex-start;
+		height: 100vh;
+		padding: 1.75rem 1.5rem;
+		background: none;
+		backdrop-filter: none;
+	}
+
+	.folio-nav-side .folio-header nav {
+		flex: 1;
+		flex-direction: column;
+		align-items: flex-start;
+		flex-wrap: nowrap;
+		justify-content: flex-start;
+		gap: 0.6rem;
+	}
+
+	/* A title that runs over hangs under its first word, not its number. */
+	.folio-nav-side .folio-header nav a {
+		padding-left: 2.3em;
+		text-indent: -2.3em;
+	}
+
+	.folio-nav-side .folio-header nav a::before {
+		display: inline-block;
+		width: 2.3em;
+		margin-right: 0;
+		text-indent: 0;
+	}
+
+	.folio-nav-side .folio-pdf {
+		margin-top: auto;
+	}
+
+	.folio-nav-side .folio-sheets {
+		padding-top: 1.75rem;
+	}
+
+	.folio-nav-side.folio-flow-paged .folio-sheet {
+		scroll-margin-top: 0;
+		width: min(
+			100%,
+			var(--folio-screen),
+			calc((100vh - 4rem) * var(--folio-sheet-ratio, 11 / 8.5))
+		);
+	}
+}
+
 /* On a small screen a sheet is no longer a page: it flows. */
 @media screen and (max-width: 640px) {
 	.folio-header {
 		position: static;
-		flex-direction: column;
-		align-items: flex-start;
+		grid-template-columns: minmax(0, 1fr) auto;
+	}
+
+	/* The projects go under the author and the PDF. */
+	.folio-header nav {
+		grid-row: 2;
+		grid-column: 1 / -1;
 	}
 
 	.folio-header nav {
@@ -561,6 +873,13 @@ diso-folio a:hover {
 	.folio-sheets {
 		padding: 0 0 2rem;
 		gap: 0.75rem;
+	}
+
+	.folio-sections-single .folio-divider {
+		flex-wrap: wrap;
+		gap: 0.25rem 0.75rem;
+		margin-top: 1.5rem;
+		padding: 0 1.25rem 0.6rem;
 	}
 
 	.folio-sheet,
@@ -634,12 +953,15 @@ diso-folio a:hover {
 }
 
 @media print {
-	diso-folio {
+	.folio {
 		background: var(--folio-paper);
 	}
 
 	.folio-header,
+	.folio-header-own,
 	.folio-turn,
+	.folio-footer,
+	.folio-divider,
 	.folio-screen-only {
 		display: none !important;
 	}
@@ -673,7 +995,9 @@ diso-folio a:hover {
 		counter-increment: sheet;
 	}
 
-	.folio-sheet:not(.folio-cover) > :last-child::after {
+	.folio:not(.folio-no-numbers)
+		.folio-sheet:not(.folio-cover)
+		> :last-child::after {
 		content: counter(sheet);
 		position: absolute;
 		right: var(--folio-margin);

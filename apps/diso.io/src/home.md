@@ -2,7 +2,7 @@
 
 Distributed social tools for a federated web: art, music, and personal sites.
 
-diso is four pieces. Each one does a single job and is used on its own, and
+diso is five pieces. Each one does a single job and is used on its own, and
 each has its own guide and reference here.
 
 | Piece | What it does |
@@ -11,6 +11,7 @@ each has its own guide and reference here.
 | [groutcho](../../../packages/groutcho/README.md) | Routing: which page an address shows, and moving between pages |
 | [bark](../../../packages/bark/README.md) | Logs, timing and errors as records that can be traced to one request |
 | [doc](../../../packages/doc/README.md) | Docs sites like this one |
+| [folio](../../../packages/folio/README.md) | Portfolio sites: projects drawn as sheets, shown as an app and printed as a PDF from the same source |
 
 ## How they work together
 
@@ -22,8 +23,11 @@ flowchart
   hype["hype<br>draws the page"]@{ at: 0,1 }
   groutcho["groutcho<br>routing"]@{ at: 1,1 }
   bark["bark<br>logs, called from anywhere"]@{ at: 2,1 }
+  folio["folio<br>portfolio sites"]@{ at: 0,2, width: 2 }
   doc --> hype
   doc --> groutcho
+  folio --> hype
+  folio --> groutcho
   style bark stroke-dasharray:6 4
 ```
 
@@ -37,8 +41,10 @@ flowchart
   [for React](../../../packages/groutcho/react/README.md) too, so groutcho
   routes an app that uses no other part of diso.
 - **bark** depends on nothing and is called from anywhere: in the browser, in
-  a Worker, in Node. It does not know about the other three.
+  a Worker, in Node. It does not know about the others.
 - **doc** is built from the others: a docs site is a hype app, routed by
   groutcho. This site is one.
+- **folio** is built the same way: a portfolio is a hype app, routed by
+  groutcho, whose pages are also printed as a PDF when the site is built.
 
 They are published under the `@diso.io` scope on npm.

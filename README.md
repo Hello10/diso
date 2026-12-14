@@ -18,7 +18,7 @@ npm scope; each package family has its own README with full docs.
 | [`bark`](packages/bark) | Unified observability — logs, timing, and errors as correlated records across browser and Cloudflare Workers (`@diso.io/bark`) |
 | [`hype`](packages/hype) | Signals, `html` templates and custom elements that draw in the page or to a string (`@diso.io/hype`) |
 | [`doc`](packages/doc) | Docs sites: a list of pages drawn as a hype app, with Markdown pages, static markup for crawlers and Markdown for programs (`@diso.io/doc`) |
-| [`folio`](packages/folio) | Portfolio sites: projects written as Markdown sheets, drawn as a hype app and printed from the same source as a PDF (`@diso.io/folio`) |
+| [`folio`](packages/folio) | Portfolio sites: projects drawn as sheets with hype components, shown as an app and printed from the same source as a PDF (`@diso.io/folio`) |
 
 | App | What |
 | --- | --- |
@@ -35,6 +35,7 @@ vp run test         # turbo: all test suites (vp test), cached
 vp check            # format, lint, and type checks
 vp check --fix
 vp run site         # run the diso.io docs site locally
+vp run watch        # rebuild the packages as they change
 vp run verify       # build + test + check (the release gate)
 ```
 

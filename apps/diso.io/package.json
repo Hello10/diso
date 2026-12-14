@@ -6,13 +6,17 @@
 	"type": "module",
 	"scripts": {
 		"dev": "vp dev",
-		"build": "vp build",
+		"build": "vp build && vp build example --base /folio/example/live/ --outDir ../dist/folio/example/live --emptyOutDir",
 		"preview": "vp preview"
 	},
 	"dependencies": {
 		"@diso.io/doc": "workspace:*",
+		"@diso.io/folio": "workspace:*",
 		"@diso.io/groutcho": "workspace:*",
 		"@diso.io/hype": "workspace:*",
 		"@hello10/diagrams": "^1.0.0-beta.0"
+	},
+	"devDependencies": {
+		"playwright-core": "^1.57.0"
 	}
 }

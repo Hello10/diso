@@ -10,6 +10,7 @@ export {
 	type Group,
 	type Heading,
 	type Link,
+	type Logo,
 	type Page,
 	pages,
 	type SearchEntry,

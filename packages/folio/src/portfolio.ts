@@ -1,17 +1,18 @@
+import type { Chrome } from "./chrome";
+import type { Theme } from "./theme";
+
 /** What a project shows: its sheets, drawn in the order written. */
 export interface Content {
 	/**
 	 * Returns the project's sheets: anything a hype template takes. It is
-	 * given the project's title, which a Markdown project shows as its top
-	 * heading.
+	 * given the project's title, for its top heading.
 	 */
 	draw: (title: string) => unknown;
 }
 
 /**
  * One project of a portfolio. What it shows is either on the project itself,
- * as `draw`, or fetched the first time it is opened, by `load`. A Markdown
- * file imported as a module gives `title` and `load`.
+ * as `draw`, or fetched the first time it is opened, by `load`.
  */
 export interface Project extends Partial<Content> {
 	/** Where the project is served, such as `/bandrider`. */
@@ -40,6 +41,19 @@ export interface Link {
 	href: string;
 }
 
+/**
+ * A small mark shown beside the author in the header, such as the logo of
+ * the studio the work was made at. Folio has none of its own.
+ */
+export interface Logo {
+	/** The image's address. */
+	src: string;
+	/** What the image is, for a reader who cannot see it. */
+	alt: string;
+	/** Where it goes when followed, such as the studio's site. The start page unless given. */
+	href?: string;
+}
+
 /** The size of a printed sheet, which every sheet on screen keeps the shape of. */
 export interface Sheet {
 	/** A CSS length, such as `11in` or `297mm`. */
@@ -57,8 +71,20 @@ export interface Portfolio {
 	description?: string;
 	/** Links on the cover and in the header: a site, an email address. */
 	links?: Link[];
+	/** A small mark beside the author in the header. None unless given. */
+	logo?: Logo;
+	/**
+	 * Where the portfolio is served, when that is not the root of its site:
+	 * `/work` for a portfolio at `example.com/work`. In a Vite project this is
+	 * `import.meta.env.BASE_URL`, which is what Vite's `base` is set to.
+	 */
+	base?: string;
 	projects: Project[];
-	/** The printed sheet. Landscape US Letter unless given. */
+	/** How the pages look: type, colour, sizes, spacing and the sheet's size. */
+	theme?: Theme;
+	/** What surrounds the pages on screen: navigation, flow, header and footer. */
+	chrome?: Chrome;
+	/** The printed sheet, where `theme.sheet` does not give it. Landscape US Letter unless given. */
 	sheet?: Sheet;
 	/**
 	 * Whether the PDF has a contents sheet after the cover, with a card for
@@ -77,13 +103,21 @@ export const PRINT = "/print";
 /** The path the page for an unknown address is served at. */
 export const NOT_FOUND = "/404";
 
+/** Where the portfolio is served, with no slash at its end: "" at the root. */
+export const baseOf = (portfolio: Portfolio): string =>
+	(portfolio.base ?? "").replace(/\/+$/, "");
+
+/** A path within the portfolio as its address on the site. */
+export const addressOf = (portfolio: Portfolio, path: string): string =>
+	`${baseOf(portfolio)}${path}`;
+
 /** The PDF's file name. */
 export const pdfOf = (portfolio: Portfolio): string =>
 	portfolio.pdf ?? "portfolio.pdf";
 
 /** The sheet's size. */
 export const sheetOf = (portfolio: Portfolio): Sheet =>
-	portfolio.sheet ?? LETTER_LANDSCAPE;
+	portfolio.theme?.sheet ?? portfolio.sheet ?? LETTER_LANDSCAPE;
 
 /** A project's title as the browser tab shows it. */
 export const tabTitle = (portfolio: Portfolio, title?: string): string =>
