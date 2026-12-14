@@ -19,6 +19,7 @@ import hype from "../../../packages/hype/README.md";
 import hypeReference from "../../../packages/hype/src/index.ts?reference";
 import folioExample from "./folio-example.md";
 import home from "./home.md";
+import hypeExample from "./hype-example.md";
 import hello10 from "./images/hello10.png";
 
 /** A package's name, linked to its page on npm. */
@@ -52,6 +53,7 @@ const site: Site = {
 			link: npm("@diso.io/hype"),
 			pages: [
 				{ path: "/hype", ...hype, title: "Guide" },
+				{ path: "/hype/example", ...hypeExample, title: "Example" },
 				{ path: "/hype/reference", ...hypeReference, title: "Reference" },
 			],
 		},

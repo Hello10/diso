@@ -1,4 +1,15 @@
-/* The folio example's page: the example running in a frame, and its files. */
+/* The examples' pages: the example running, and its files. */
+
+.example-run {
+	border: 1px solid var(--docs-line, #ddd);
+	border-radius: 6px;
+	padding: 1.25rem;
+	margin-block: 1rem;
+}
+
+.example-run > :last-child {
+	margin-bottom: 0;
+}
 
 .example-preview {
 	display: block;

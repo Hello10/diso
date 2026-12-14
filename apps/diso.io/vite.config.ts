@@ -18,23 +18,17 @@ const EXAMPLE = "/folio/example/live/";
 /** The example's files. */
 const example = resolve(import.meta.dirname, "example");
 
+/** The hype example's files. It runs in its own page of the docs. */
+const hypeExample = resolve(import.meta.dirname, "hype-example");
+
 const escape = (text: string): string =>
 	text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
 
-/**
- * Blocks for the page that walks through the example.
- *
- * A `file` block is a file of the example, read when the page is built so
- * the page cannot drift from what runs:
- *
- *     ```file src/theme.ts
- *     ```
- *
- * A `preview` block is the example itself, running in a frame.
- */
-const blocks = {
-	file: (_content: string, path: string): string => {
-		const code = readFileSync(resolve(example, path), "utf8").trimEnd();
+/** A block that is a file of an example in `folder`, named by its path there. */
+const file =
+	(folder: string) =>
+	(_content: string, path: string): string => {
+		const code = readFileSync(resolve(folder, path), "utf8").trimEnd();
 		const language = path.split(".").pop() ?? "";
 		// Drawn as any fenced block of the page is, so it is coloured the same.
 		const drawn = readMarkdown(
@@ -42,7 +36,27 @@ const blocks = {
 			path,
 		).markup.join("");
 		return `<figure class="example-file"><figcaption>${escape(path)}</figcaption>${drawn}</figure>`;
-	},
+	};
+
+/**
+ * Blocks for the pages that walk through the examples.
+ *
+ * A `file` block is a file of the folio example, and a `hypefile` block one
+ * of the hype example, read when the page is built so the page cannot drift
+ * from what runs:
+ *
+ *     ```file src/theme.ts
+ *     ```
+ *
+ * A `preview` block is the folio example itself, running in a frame. A `run`
+ * block is a file of markup from the hype example, placed in the page as it
+ * is, where the elements it names run.
+ */
+const blocks = {
+	file: file(example),
+	hypefile: file(hypeExample),
+	run: (_content: string, path: string): string =>
+		`<div class="example-run">${readFileSync(resolve(hypeExample, path), "utf8")}</div>`,
 	preview: (_content: string, title: string): string =>
 		`<iframe class="example-preview" src="${EXAMPLE}" title="${escape(title)}" loading="lazy"></iframe>`,
 };
@@ -61,6 +75,7 @@ function link(href: string, file: string): string {
 	// The folio example is served by this site, running.
 	// The example has a page of its own here.
 	if (target === example) return `/folio/example${end}`;
+	if (target === hypeExample) return `/hype/example${end}`;
 	if (within === "" || within.startsWith("..") || /\.\w+$/.test(within)) {
 		return `https://github.com/Hello10/diso/blob/main/${relative(repo, resolve(file, "..", path))}${end}`;
 	}

@@ -18,6 +18,8 @@ define("x-counter", { props: { start: 0 } }, ({ start }) => {
 <x-counter start="3"></x-counter>
 ```
 
+**[See the example](../../apps/diso.io/hype-example): a small app, running, with its code.**
+
 ## Signals
 
 A signal holds a value. Anything that reads it inside an effect or a template is
