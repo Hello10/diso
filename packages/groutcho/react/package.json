@@ -14,6 +14,7 @@
 		"url": "https://github.com/Hello10/groutcho.git",
 		"directory": "packages/groutcho/react"
 	},
+	"homepage": "https://diso.io/groutcho/react",
 	"keywords": [
 		"router",
 		"react",

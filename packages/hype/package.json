@@ -14,6 +14,7 @@
 		"url": "https://github.com/Hello10/diso.git",
 		"directory": "packages/hype"
 	},
+	"homepage": "https://diso.io/hype",
 	"keywords": [
 		"signals",
 		"templates",

@@ -14,6 +14,7 @@
 		"url": "https://github.com/Hello10/groutcho.git",
 		"directory": "packages/groutcho/core"
 	},
+	"homepage": "https://diso.io/groutcho/core",
 	"keywords": [
 		"router",
 		"routing",
