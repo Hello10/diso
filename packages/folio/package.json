@@ -1,6 +1,6 @@
 {
 	"name": "@diso.io/folio",
-	"version": "1.0.0-beta.4",
+	"version": "1.0.0-beta.5",
 	"description": "Portfolio sites: projects drawn as sheets by hype components, on screen and printed from the same source as a PDF",
 	"license": "MIT",
 	"type": "module",

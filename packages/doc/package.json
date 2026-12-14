@@ -1,6 +1,6 @@
 {
 	"name": "@diso.io/doc",
-	"version": "1.0.0-beta.4",
+	"version": "1.0.0-beta.5",
 	"description": "Docs sites for libraries: a list of pages drawn as a hype app, with Markdown pages and static markup for crawlers",
 	"license": "MIT",
 	"type": "module",
