@@ -31,7 +31,7 @@ export interface Chrome {
 	/**
 	 * Where the projects are listed. `side` lists them down the left of a wide
 	 * window and across the top of a narrow one. `top` keeps them across the
-	 * top at any width. `none` leaves a header with the author and the PDF
+	 * top at any width. `none` leaves a header with the title, the author and the PDF
 	 * alone. `side` unless given. The PDF's button is in all three.
 	 */
 	nav?: "top" | "side" | "none";

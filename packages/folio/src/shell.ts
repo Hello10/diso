@@ -77,7 +77,10 @@ const hrefOf = (portfolio: Portfolio, project: Project): string =>
 		? `${addressOf(portfolio, "/")}#${anchorOf(project)}`
 		: addressOf(portfolio, project.path);
 
-/** The first sheet: the title, whose work it is, and how to reach them. */
+/**
+ * The first sheet: the title, whose work it is, the projects with what each
+ * is in a line, and how to reach the author.
+ */
 export const coverSheet = (portfolio: Portfolio): unknown => html`
 	<section class="folio-sheet folio-cover" data-layout="cover">
 		<div class="folio-words">
@@ -93,6 +96,7 @@ export const coverSheet = (portfolio: Portfolio): unknown => html`
 					(project) =>
 						html`<li>
 							<a href=${hrefOf(portfolio, project)}>${project.title}</a>
+							${project.summary ? html`<span>${project.summary}</span>` : nothing}
 						</li>`,
 				)}
 			</ol>
@@ -531,7 +535,10 @@ export function folio(portfolio: Portfolio): void {
 									/></a>`
 								: nothing
 						}
-						<a class="folio-title" href=${home}>${portfolio.author}</a>
+						<div class="folio-names">
+							<a class="folio-title" href=${home}>${portfolio.title}</a>
+							<span class="folio-byline">${portfolio.author}</span>
+						</div>
 					</div>
 					<nav aria-label="Projects">
 						${

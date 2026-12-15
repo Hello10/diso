@@ -42,7 +42,7 @@ export interface Link {
 }
 
 /**
- * A small mark shown beside the author in the header, such as the logo of
+ * A small mark shown beside the title in the header, such as the logo of
  * the studio the work was made at. Folio has none of its own.
  */
 export interface Logo {
@@ -71,7 +71,7 @@ export interface Portfolio {
 	description?: string;
 	/** Links on the cover and in the header: a site, an email address. */
 	links?: Link[];
-	/** A small mark beside the author in the header. None unless given. */
+	/** A small mark beside the title in the header. None unless given. */
 	logo?: Logo;
 	/**
 	 * Where the portfolio is served, when that is not the root of its site:

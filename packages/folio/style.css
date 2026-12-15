@@ -67,7 +67,7 @@ diso-folio a:hover {
 	position: sticky;
 	top: 0;
 	z-index: 1;
-	/* The author, the projects, and the PDF, which keeps the upper right. */
+	/* The title, the projects, and the PDF, which keeps the upper right. */
 	display: grid;
 	grid-template-columns: auto minmax(0, 1fr) auto;
 	align-items: first baseline;
@@ -81,9 +81,12 @@ diso-folio a:hover {
 	font-size: 0.9rem;
 }
 
+/* Centred in the header's height, whatever the projects beside it do, so it
+   is in the same place when the navigation is down the side. */
 .folio-brand {
 	display: flex;
 	align-items: center;
+	align-self: center;
 	gap: 0.6rem;
 	min-width: 0;
 }
@@ -99,9 +102,23 @@ diso-folio a:hover {
 	width: auto;
 }
 
+/* The portfolio's title, and under it whose it is. */
+.folio-names {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	line-height: 1.25;
+}
+
 .folio-header .folio-title {
 	font-weight: 700;
 	text-decoration: none;
+	white-space: nowrap;
+}
+
+.folio-byline {
+	color: var(--folio-quiet);
+	font-size: 0.85em;
 	white-space: nowrap;
 }
 
@@ -590,12 +607,26 @@ diso-folio a:hover {
 }
 
 .folio-cover .folio-index li {
-	display: flex;
+	display: grid;
+	grid-template-columns: auto 1fr;
+	align-content: start;
 	counter-increment: project;
 }
 
 .folio-cover .folio-index li::before {
 	content: counter(project, decimal-leading-zero) "\2003";
+	color: var(--folio-quiet);
+}
+
+/* With a line on what each project is, the projects share the row as columns. */
+.folio-cover .folio-index li:has(span) {
+	flex: 1 1 9em;
+}
+
+.folio-cover .folio-index span {
+	grid-column: 1 / -1;
+	margin-top: 0.3em;
+	font-size: 0.85em;
 	color: var(--folio-quiet);
 }
 
@@ -808,9 +839,17 @@ diso-folio a:hover {
 		align-items: flex-start;
 		justify-content: flex-start;
 		height: 100vh;
-		padding: 1.75rem 1.5rem;
+		padding: 0 1.5rem 1.75rem;
 		background: none;
 		backdrop-filter: none;
+	}
+
+	/* Where it is when the header is across the top, so it does not move
+	   as the window is widened. */
+	.folio-nav-side .folio-brand {
+		flex: none;
+		align-self: flex-start;
+		min-height: var(--folio-header);
 	}
 
 	.folio-nav-side .folio-header nav {
@@ -860,7 +899,7 @@ diso-folio a:hover {
 		grid-template-columns: minmax(0, 1fr) auto;
 	}
 
-	/* The projects go under the author and the PDF. */
+	/* The projects go under the title and the PDF. */
 	.folio-header nav {
 		grid-row: 2;
 		grid-column: 1 / -1;

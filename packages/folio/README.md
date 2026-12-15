@@ -40,8 +40,8 @@ export default portfolio;
 
 | | |
 | --- | --- |
-| `title`, `author`, `description`, `links` | What the cover shows. |
-| `logo` | A small mark beside the author in the header: `{ src, alt, href }`, such as a studio's logo linked to its site. None unless given, and not printed. |
+| `title`, `author`, `description`, `links` | What the cover shows. The header shows the title, with the author under it. |
+| `logo` | A small mark beside the title in the header: `{ src, alt, href }`, such as a studio's logo linked to its site. None unless given, and not printed. |
 | `projects` | The projects, in the order they are shown and printed. |
 | `theme` | How the pages look: type, colour, sizes, and the printed sheet. See [Theme](#theme). |
 | `chrome` | What surrounds the pages on screen: navigation, how they are moved through, header and footer. See [Chrome](#chrome). |
@@ -51,8 +51,8 @@ export default portfolio;
 
 A project is a `path`, a `title`, and what it shows: `draw`, or `load` to fetch
 it when it is first opened. `summary`, `year`, `role` and `cover` describe it
-in the contents, and each of its sheets is headed with its number, title,
-year and role. An `unlisted` project, such as a closing page, is printed but
+in the contents, the cover has its `summary` under its title, and each of its
+sheets is headed with its number, title, year and role. An `unlisted` project, such as a closing page, is printed but
 not numbered, listed or put in the header.
 
 ## A project
