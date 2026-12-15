@@ -22,10 +22,6 @@ export interface PdfOptions {
 	out: string;
 	/** The printed sheet. Landscape US Letter unless given. */
 	sheet?: Sheet;
-	/** Fail when the PDF has more pages than this. */
-	maxPages?: number;
-	/** Fail when the PDF is larger than this many bytes. */
-	maxBytes?: number;
 	/**
 	 * The browser to print with. Unless given, the `FOLIO_CHROME` environment
 	 * variable's path, then Playwright's own Chromium, then Google Chrome.
@@ -167,21 +163,9 @@ export async function printPdf(options: PdfOptions): Promise<Printed> {
 		server?.close();
 	}
 	const written = readFileSync(options.out);
-	const printed = {
+	return {
 		file: options.out,
 		pages: countPages(written),
 		bytes: written.length,
 	};
-	const over: string[] = [];
-	if (options.maxPages !== undefined && printed.pages > options.maxPages) {
-		over.push(`${printed.pages} pages, over the ${options.maxPages} allowed`);
-	}
-	if (options.maxBytes !== undefined && printed.bytes > options.maxBytes) {
-		over.push(
-			`${(printed.bytes / 1e6).toFixed(1)}MB, over the ${(options.maxBytes / 1e6).toFixed(1)}MB allowed`,
-		);
-	}
-	if (over.length > 0)
-		throw new Error(`folio: the PDF is ${over.join(" and ")}`);
-	return printed;
 }

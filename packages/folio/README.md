@@ -244,6 +244,8 @@ chrome: {
 | `footer` | A function that draws a footer under the sheets. |
 | `divider` | Between one project and the next on the long page, a line that says another has begun: its number, title, year and role. A function draws something else, and `false` leaves it out. It is not printed. |
 | `turn` | `false` leaves out the links to the project before and after. |
+| `navSwitch` | `false` leaves out the button that moves the projects between the side and the top. With it a reader with a wide window chooses, starting from `nav`, and the choice is remembered in their browser. There is none in a narrow window or with `nav: "none"`. |
+| `zoom` | `false` leaves out the zoom. With it a reader shows the sheets larger than the window they start fitted to, in steps up to 300%, from the header's buttons or with `+`, `-` and `0`, and drags a larger sheet to move over it. On a small screen, where a sheet flows, there is none. |
 | `running` | The small line at the head of each sheet and the page number in print. `left` and `right` give its two ends, `pageNumbers: false` leaves the numbers out, and `false` leaves out both. |
 
 None of the chrome is printed but the running line, which is part of each
@@ -256,19 +258,20 @@ sheet.
 import folio from "@diso.io/folio/vite";
 
 export default defineConfig({
-	plugins: [folio({ portfolio: "src/portfolio.ts", pdf: { maxPages: 20, maxBytes: 20_000_000 } })],
+	plugins: [folio({ portfolio: "src/portfolio.ts" })],
 });
 ```
 
 The build writes each page as HTML with its content in it, then opens
-`/print` in a headless browser and prints it, one sheet a page, to the PDF.
-It fails when the PDF has more pages or bytes than `pdf` allows. It prints
-with the browser at `FOLIO_CHROME` when that is set, then Playwright's
-Chromium, then Google Chrome. `pdf: false` leaves the PDF out.
+`/print` in a headless browser and prints it, one sheet a page, to the PDF,
+and says how many pages and megabytes it came to. It prints with the browser
+at `FOLIO_CHROME` when that is set, then Playwright's Chromium, then Google
+Chrome. `pdf: { executablePath }` names another, and `pdf: false` leaves the
+PDF out.
 
 While developing there is no built PDF, so the dev server prints one when
 the PDF's link is followed, from the pages as they are then. It takes a few
-seconds, and does not check the page and size limits.
+seconds.
 
 `printPdf` from `@diso.io/folio/pdf` is what both use. It prints a built
 site from its folder, or a running one from its address.
@@ -276,5 +279,5 @@ site from its folder, or a running one from its address.
 ```ts
 import { printPdf } from "@diso.io/folio/pdf";
 
-await printPdf({ dir: "dist", out: "dist/portfolio.pdf", maxPages: 20 });
+const { pages, bytes } = await printPdf({ dir: "dist", out: "dist/portfolio.pdf" });
 ```

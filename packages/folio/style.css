@@ -18,7 +18,10 @@
 	--folio-font: system-ui, sans-serif;
 	--folio-display: var(--folio-font);
 	--folio-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-	--folio-header: 3.25rem;
+	/* The header's first line, with the title and the tools, and the whole
+	   header with the line of projects under it. */
+	--folio-bar: 3.25rem;
+	--folio-header: 5rem;
 	/* How wide a sheet is on screen, at most. */
 	--folio-screen: 72rem;
 	/* The margin inside a sheet, as a share of its width. */
@@ -67,28 +70,28 @@ diso-folio a:hover {
 	position: sticky;
 	top: 0;
 	z-index: 1;
-	/* The title, the projects, and the PDF, which keeps the upper right. */
+	/* The title, and the tools, which keep the upper right. The projects are
+	   always on the line under them, so nothing moves as the window narrows
+	   and they run over a line. */
 	display: grid;
-	grid-template-columns: auto minmax(0, 1fr) auto;
-	align-items: first baseline;
-	align-content: center;
-	gap: 0.6rem 1.5rem;
+	grid-template-columns: minmax(0, 1fr) auto;
+	align-items: center;
+	gap: 0 1.5rem;
 	box-sizing: border-box;
-	min-height: var(--folio-header);
-	padding: 0.5rem 1.5rem;
+	padding: 0 1.5rem 0.6rem;
 	background: color-mix(in srgb, var(--folio-desk) 92%, transparent);
 	backdrop-filter: blur(8px);
 	font-size: 0.9rem;
 }
 
-/* Centred in the header's height, whatever the projects beside it do, so it
-   is in the same place when the navigation is down the side. */
+/* Centred in the header's first line, so it is in the same place when the
+   navigation is down the side. */
 .folio-brand {
 	display: flex;
 	align-items: center;
-	align-self: center;
 	gap: 0.6rem;
 	min-width: 0;
+	min-height: var(--folio-bar);
 }
 
 .folio-logo {
@@ -123,11 +126,25 @@ diso-folio a:hover {
 }
 
 .folio-header nav {
+	grid-row: 2;
+	grid-column: 1 / -1;
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
 	gap: 0.4rem 1.25rem;
-	justify-content: flex-end;
+}
+
+/* With no projects listed the header is its first line alone. */
+.folio-nav-none {
+	--folio-header: var(--folio-bar);
+}
+
+.folio-nav-none .folio-header {
+	padding-bottom: 0;
+}
+
+.folio-nav-none .folio-header nav {
+	display: none;
 }
 
 .folio-header nav a {
@@ -159,7 +176,7 @@ diso-folio a:hover {
 	display: inline-flex;
 	align-items: center;
 	gap: 0.45em;
-	padding: 0.35em 0.8em;
+	padding: 0.35em 0.5em;
 	border: 1px solid currentColor;
 	border-radius: 2px;
 	background: none;
@@ -182,6 +199,85 @@ diso-folio a:hover {
 	color: var(--folio-accent);
 }
 
+/* What a reader does with the sheets: where the projects are, the zoom, then
+   the PDF. They are one size wherever they are, small enough to sit on one
+   line at the foot of the side. */
+.folio-tools {
+	display: flex;
+	align-items: center;
+	gap: 0.3rem;
+	font-size: 0.8rem;
+}
+
+/* Moves the projects between the side and the top. It is drawn as where
+   they go, and shown in a window wide enough for either. */
+.folio-nav-switch {
+	display: none;
+	padding: 0.35em 0.5em;
+	border: 1px solid var(--folio-text);
+	border-radius: 2px;
+	background: none;
+	color: var(--folio-text);
+	font: inherit;
+	line-height: 1.2;
+	cursor: pointer;
+}
+
+.folio-nav-switch::before {
+	content: "";
+	display: block;
+	width: 1.2em;
+	height: 1.2em;
+	background: currentColor;
+	mask: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="black" stroke-width="1.5" stroke-linejoin="round"><rect x="2" y="3" width="12" height="10" rx="1"/><path d="M2 6.5h12"/></svg>')
+		center / contain no-repeat;
+}
+
+.folio-nav-switch[data-to="side"]::before {
+	mask-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="black" stroke-width="1.5" stroke-linejoin="round"><rect x="2" y="3" width="12" height="10" rx="1"/><path d="M6 3v10"/></svg>');
+}
+
+.folio-nav-switch:hover {
+	color: var(--folio-accent);
+}
+
+/* The zoom: out, back to fitting the window, and in. */
+.folio-zoom {
+	display: inline-flex;
+	border: 1px solid var(--folio-text);
+	border-radius: 2px;
+	line-height: 1.2;
+}
+
+.folio-zoom button {
+	min-width: 1.6em;
+	padding: 0.35em 0.5em;
+	border: 0;
+	border-radius: 0;
+	background: none;
+	color: var(--folio-text);
+	font: inherit;
+	font-variant-numeric: tabular-nums;
+	cursor: pointer;
+}
+
+.folio-zoom button + button {
+	border-left: 1px solid var(--folio-text);
+}
+
+.folio-zoom .folio-zoom-fit {
+	min-width: 3.2em;
+}
+
+.folio-zoom button:hover:not(:disabled) {
+	color: var(--folio-accent);
+}
+
+.folio-zoom button:disabled {
+	color: var(--folio-quiet);
+	cursor: default;
+}
+
 /* The sheets: pages of the portfolio, on screen and on paper. */
 
 .folio-sheets {
@@ -199,7 +295,9 @@ diso-folio a:hover {
 .folio-sheet {
 	position: relative;
 	box-sizing: border-box;
-	width: min(100%, var(--folio-screen));
+	/* The width that fits the window, and how many times it a reader asked for. */
+	--folio-fit: min(100%, var(--folio-screen));
+	width: calc(var(--folio-fit) * var(--folio-zoom, 1));
 	aspect-ratio: var(--folio-sheet-ratio, 11 / 8.5);
 	overflow: hidden;
 	container-type: inline-size;
@@ -572,6 +670,7 @@ diso-folio a:hover {
 
 /* The cover. */
 .folio-cover .folio-words {
+	position: relative;
 	display: flex;
 	flex-direction: column;
 	height: 100%;
@@ -619,8 +718,14 @@ diso-folio a:hover {
 }
 
 /* With a line on what each project is, the projects share the row as columns. */
+.folio-cover .folio-index:has(span) {
+	column-gap: 1.5em;
+}
+
+/* Each has its number above its title, so a long title keeps to one line. */
 .folio-cover .folio-index li:has(span) {
 	flex: 1 1 9em;
+	grid-template-columns: minmax(0, 1fr);
 }
 
 .folio-cover .folio-index span {
@@ -634,13 +739,19 @@ diso-folio a:hover {
 	text-decoration: none;
 }
 
+/* How to reach the author: one under another in the upper right, across
+   from the author's name. */
 .folio-cover .folio-links {
+	position: absolute;
+	top: 0;
+	right: 0;
 	display: flex;
-	flex-wrap: wrap;
-	gap: 0.5em 3em;
+	flex-direction: column;
+	gap: 1em;
 	list-style: none;
 	padding: 0;
-	margin: 2em 0 0;
+	margin: 0;
+	text-align: right;
 }
 
 .folio-cover .folio-links span {
@@ -759,7 +870,7 @@ diso-folio a:hover {
 	align-items: baseline;
 	gap: 1rem;
 	box-sizing: border-box;
-	width: min(100%, var(--folio-screen));
+	width: calc(min(100%, var(--folio-screen)) * var(--folio-zoom, 1));
 	margin-top: 2.5rem;
 	padding: 0 0 0.75rem;
 	border-bottom: 1px solid var(--folio-text);
@@ -806,7 +917,7 @@ diso-folio a:hover {
 	}
 
 	.folio-flow-paged .folio-sheet {
-		width: min(
+		--folio-fit: min(
 			100%,
 			var(--folio-screen),
 			calc(
@@ -822,13 +933,46 @@ diso-folio a:hover {
 	.folio-flow-paged .folio-footer {
 		scroll-snap-align: end;
 	}
+
+	/* Sheets a reader has made larger than the window: the room they are in
+	   scrolls sideways, and a sheet is dragged to move over it. */
+	.folio-zoomed .folio-sheets {
+		align-items: flex-start;
+		overflow-x: auto;
+	}
+
+	/* In the middle while there is room, from the left edge once there is not. */
+	.folio-zoomed .folio-sheet,
+	.folio-zoomed .folio-divider {
+		margin-inline: auto;
+	}
+
+	.folio-zoomed .folio-sheet {
+		cursor: grab;
+		user-select: none;
+	}
+
+	.folio-zoomed .folio-sheet:active {
+		cursor: grabbing;
+	}
+
+	/* A sheet taller than the window is read by scrolling, not turned to. */
+	html:has(.folio-zoomed) {
+		scroll-snap-type: none;
+	}
 }
 
 /* The navigation down the side. */
 @media screen and (min-width: 1200px) {
+	.folio-nav-switch {
+		display: inline-flex;
+	}
+
 	.folio-nav-side {
 		display: grid;
 		grid-template-columns: var(--folio-side) minmax(0, 1fr);
+		/* Nothing is across the top but the room the sheets are given. */
+		--folio-header: var(--folio-bar);
 	}
 
 	.folio-nav-side .folio-header {
@@ -844,12 +988,8 @@ diso-folio a:hover {
 		backdrop-filter: none;
 	}
 
-	/* Where it is when the header is across the top, so it does not move
-	   as the window is widened. */
 	.folio-nav-side .folio-brand {
 		flex: none;
-		align-self: flex-start;
-		min-height: var(--folio-header);
 	}
 
 	.folio-nav-side .folio-header nav {
@@ -874,7 +1014,8 @@ diso-folio a:hover {
 		text-indent: 0;
 	}
 
-	.folio-nav-side .folio-pdf {
+	/* At the foot of the side. */
+	.folio-nav-side .folio-tools {
 		margin-top: auto;
 	}
 
@@ -884,7 +1025,7 @@ diso-folio a:hover {
 
 	.folio-nav-side.folio-flow-paged .folio-sheet {
 		scroll-margin-top: 0;
-		width: min(
+		--folio-fit: min(
 			100%,
 			var(--folio-screen),
 			calc((100vh - 4rem) * var(--folio-sheet-ratio, 11 / 8.5))
@@ -896,17 +1037,16 @@ diso-folio a:hover {
 @media screen and (max-width: 640px) {
 	.folio-header {
 		position: static;
-		grid-template-columns: minmax(0, 1fr) auto;
 	}
 
-	/* The projects go under the title and the PDF. */
-	.folio-header nav {
-		grid-row: 2;
-		grid-column: 1 / -1;
+	/* A sheet flows here at the screen's width, so there is nothing to zoom. */
+	.folio-zoom {
+		display: none;
 	}
 
-	.folio-header nav {
-		justify-content: flex-start;
+	.folio-sheet,
+	.folio-divider {
+		--folio-zoom: 1;
 	}
 
 	.folio-sheets {
@@ -979,6 +1119,16 @@ diso-folio a:hover {
 
 	.folio-cover h1 {
 		font-size: 3rem;
+	}
+
+	/* The links go back under the projects, where there is room for them. */
+	.folio-cover .folio-links {
+		position: static;
+		flex-direction: row;
+		flex-wrap: wrap;
+		gap: 0.5em 2em;
+		margin-top: 2em;
+		text-align: left;
 	}
 
 	.folio-contents ol {

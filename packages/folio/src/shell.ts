@@ -60,6 +60,26 @@ interface Route {
 	project?: Project;
 }
 
+/** The sizes a reader can show the sheets at: 1 is fitted to the window. */
+const ZOOMS = [1, 1.25, 1.5, 2, 3];
+
+/** Where a reader's choice of where the projects are listed is kept. */
+const NAV_KEY = "folio-nav";
+
+/** What the button that moves the projects does, from where they are. */
+const switchLabel = (nav: string): string =>
+	nav === "side"
+		? "List the projects across the top"
+		: "List the projects down the side";
+
+/** Whether a key was pressed while writing in a field, where it is the field's. */
+const typing = (event: KeyboardEvent): boolean =>
+	Boolean(
+		(event.target as HTMLElement | null)?.closest(
+			"input, textarea, select, [contenteditable]",
+		),
+	);
+
 /** What a link reads as, without the `mailto:` or `https://`. */
 const shortHref = (href: string): string =>
 	href
@@ -340,22 +360,114 @@ export function folio(portfolio: Portfolio): void {
 				});
 			});
 
-			/** Turn to the sheet after or before the one in the middle of the window. */
-			const turnSheet = (by: 1 | -1): void => {
-				const sheets = [...host.querySelectorAll<HTMLElement>(".folio-sheet")];
+			/** Which of these sheets is nearest the middle of the window. */
+			const nearest = (sheets: HTMLElement[]): number => {
 				const middle = window.innerHeight / 2;
 				const distance = (sheet: HTMLElement): number => {
 					const box = sheet.getBoundingClientRect();
 					return Math.abs((box.top + box.bottom) / 2 - middle);
 				};
-				const at = sheets.reduce(
-					(nearest, _, index) =>
+				return sheets.reduce(
+					(found, _, index) =>
 						distance(sheets[index] as HTMLElement) <
-						distance(sheets[nearest] as HTMLElement)
+						distance(sheets[found] as HTMLElement)
 							? index
-							: nearest,
+							: found,
 					0,
 				);
+			};
+
+			// How large the sheets are shown. They start fitted to the window, and
+			// a reader makes them larger to see what is small on them.
+			const zooms = chrome.zoom !== false;
+			const zoom = signal(1);
+			/** Show the sheets at a size, keeping what is in the middle of the window there. */
+			const zoomTo = (to: number): void => {
+				if (to === zoom.value) return;
+				const room = host.querySelector<HTMLElement>(".folio-sheets");
+				const sheets = [...host.querySelectorAll<HTMLElement>(".folio-sheet")];
+				const held = sheets[nearest(sheets)];
+				if (!room || !held) {
+					zoom.value = to;
+					return;
+				}
+				const middle = {
+					x: room.getBoundingClientRect().left + room.clientWidth / 2,
+					y: window.innerHeight / 2,
+				};
+				// Where the middle of the window is on the sheet, as shares of its sides.
+				const was = held.getBoundingClientRect();
+				const share = {
+					x: (middle.x - was.left) / was.width,
+					y: (middle.y - was.top) / was.height,
+				};
+				zoom.value = to;
+				requestAnimationFrame(() => {
+					const now = held.getBoundingClientRect();
+					room.scrollLeft += now.left + share.x * now.width - middle.x;
+					window.scrollBy(0, now.top + share.y * now.height - middle.y);
+				});
+			};
+			/** One step larger or smaller. */
+			const zoomBy = (by: 1 | -1): void => {
+				const at = ZOOMS.indexOf(zoom.value) + by;
+				zoomTo(ZOOMS[Math.max(0, Math.min(ZOOMS.length - 1, at))] ?? 1);
+			};
+			const onZoomKey = (event: KeyboardEvent): void => {
+				if (event.metaKey || event.ctrlKey || event.altKey || typing(event)) {
+					return;
+				}
+				if (event.key === "+" || event.key === "=") zoomBy(1);
+				else if (event.key === "-" || event.key === "_") zoomBy(-1);
+				else if (event.key === "0") zoomTo(1);
+				else return;
+				event.preventDefault();
+			};
+			// A sheet larger than the window is moved over by dragging it.
+			const onDrag = (event: MouseEvent): void => {
+				if (zoom.value === 1 || event.button !== 0) return;
+				const target = event.target as Element;
+				const room = host.querySelector<HTMLElement>(".folio-sheets");
+				if (
+					!room ||
+					!target.closest(".folio-sheet") ||
+					target.closest("a, button, input, textarea, select, video, iframe")
+				) {
+					return;
+				}
+				event.preventDefault();
+				let { clientX: x, clientY: y } = event;
+				const move = (to: MouseEvent): void => {
+					room.scrollLeft -= to.clientX - x;
+					window.scrollBy(0, y - to.clientY);
+					x = to.clientX;
+					y = to.clientY;
+				};
+				const end = (): void => {
+					window.removeEventListener("mousemove", move);
+					window.removeEventListener("mouseup", end);
+				};
+				window.addEventListener("mousemove", move);
+				window.addEventListener("mouseup", end);
+			};
+
+			// Where the projects are listed. The portfolio says where they start,
+			// and a reader with a wide window moves them, which is remembered.
+			const nav = signal(chrome.nav ?? "side");
+			const switches = chrome.navSwitch !== false && nav.value !== "none";
+			const switchNav = (): void => {
+				nav.value = nav.value === "side" ? "top" : "side";
+				try {
+					localStorage.setItem(NAV_KEY, nav.value);
+				} catch {
+					// Not remembered where the browser keeps nothing.
+				}
+			};
+
+			/** Turn to the sheet after or before the one in the middle of the window. */
+			const turnSheet = (by: 1 | -1): void => {
+				const sheets = [...host.querySelectorAll<HTMLElement>(".folio-sheet")];
+				const at = nearest(sheets);
 				const to = sheets[at + by];
 				if (to) {
 					to.scrollIntoView({ block: "center", behavior: "smooth" });
@@ -369,10 +481,11 @@ export function folio(portfolio: Portfolio): void {
 				if (next) go(addressOf(portfolio, next.path));
 			};
 			const onKey = (event: KeyboardEvent): void => {
-				if (event.metaKey || event.ctrlKey || event.altKey) return;
-				const target = event.target as HTMLElement | null;
-				if (target?.closest("input, textarea, select, [contenteditable]"))
+				if (event.metaKey || event.ctrlKey || event.altKey || typing(event)) {
 					return;
+				}
+				// A sheet larger than the window is scrolled over with the same keys.
+				if (zoom.value !== 1) return;
 				const by = ["ArrowRight", "ArrowDown", "PageDown", " "].includes(
 					event.key,
 				)
@@ -445,6 +558,22 @@ export function folio(portfolio: Portfolio): void {
 					window.addEventListener("keydown", onKey);
 					onCleanup(() => window.removeEventListener("keydown", onKey));
 				}
+				if (switches) {
+					try {
+						const kept = localStorage.getItem(NAV_KEY);
+						if (kept === "side" || kept === "top") nav.value = kept;
+					} catch {
+						// Where the portfolio says, when the browser keeps nothing.
+					}
+				}
+				if (zooms) {
+					window.addEventListener("keydown", onZoomKey);
+					host.addEventListener("mousedown", onDrag);
+					onCleanup(() => {
+						window.removeEventListener("keydown", onZoomKey);
+						host.removeEventListener("mousedown", onDrag);
+					});
+				}
 				if (single) {
 					window.addEventListener("scroll", onScroll, { passive: true });
 					onCleanup(() => window.removeEventListener("scroll", onScroll));
@@ -511,12 +640,13 @@ export function folio(portfolio: Portfolio): void {
 					? ["folio-no-numbers"]
 					: []),
 			];
-			const names = [
-				...always,
-				`folio-nav-${chrome.nav ?? "side"}`,
-				`folio-flow-${chrome.flow ?? "scroll"}`,
-				`folio-sections-${chrome.sections ?? "single"}`,
-			].join(" ");
+			const names = (): string =>
+				[
+					...always,
+					`folio-nav-${nav.value}`,
+					`folio-flow-${chrome.flow ?? "scroll"}`,
+					`folio-sections-${chrome.sections ?? "single"}`,
+				].join(" ");
 			const printing = [...always, "folio-printing"].join(" ");
 
 			const header = (): unknown => {
@@ -559,7 +689,54 @@ export function folio(portfolio: Portfolio): void {
 									)
 						}
 					</nav>
-					<a class="folio-pdf" href=${pdf} download>PDF</a>
+					<div class="folio-tools">
+						${
+							switches
+								? html`<button
+										type="button"
+										class="folio-nav-switch"
+										data-to=${() => (nav.value === "side" ? "top" : "side")}
+										aria-label=${() => switchLabel(nav.value)}
+										title=${() => switchLabel(nav.value)}
+										@click=${switchNav}
+									></button>`
+								: nothing
+						}
+						${
+							zooms
+								? html`<div class="folio-zoom" role="group" aria-label="Zoom">
+										<button
+											type="button"
+											aria-label="Zoom out"
+											title="Zoom out (−)"
+											?disabled=${() => zoom.value === ZOOMS[0]}
+											@click=${() => zoomBy(-1)}
+										>
+											−
+										</button>
+										<button
+											type="button"
+											class="folio-zoom-fit"
+											aria-label="Fit to the window"
+											title="Fit to the window (0)"
+											@click=${() => zoomTo(1)}
+										>
+											${() => `${Math.round(zoom.value * 100)}%`}
+										</button>
+										<button
+											type="button"
+											aria-label="Zoom in"
+											title="Zoom in (+)"
+											?disabled=${() => zoom.value === ZOOMS[ZOOMS.length - 1]}
+											@click=${() => zoomBy(1)}
+										>
+											+
+										</button>
+									</div>`
+								: nothing
+						}
+						<a class="folio-pdf" href=${pdf} download>PDF</a>
+					</div>
 				</header>`;
 			};
 
@@ -572,8 +749,16 @@ export function folio(portfolio: Portfolio): void {
 
 			return html`
 				<div
-					class=${() => (shown.value?.place === "print" ? printing : names)}
-					style=${sizeStyle(portfolio)}
+					class=${() =>
+						shown.value?.place === "print"
+							? printing
+							: zoom.value === 1
+								? names()
+								: `${names()} folio-zoomed`}
+					style=${() =>
+						zoom.value === 1
+							? sizeStyle(portfolio)
+							: `${sizeStyle(portfolio)} --folio-zoom: ${zoom.value};`}
 				>
 					${chrome.header ? () => header() : header()}
 					<div class="folio-main">

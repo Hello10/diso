@@ -14,15 +14,10 @@ export { countPages, printPdf, type PdfOptions, type Printed } from "./pdf";
 export interface Options {
 	/** The module whose default export is the portfolio, from the project root. */
 	portfolio: string;
-	/**
-	 * How the build prints the PDF, or `false` to leave it out. The build fails
-	 * when the PDF has more pages or bytes than allowed here.
-	 */
+	/** How the build prints the PDF, or `false` to leave it out. */
 	pdf?:
 		| false
 		| {
-				maxPages?: number;
-				maxBytes?: number;
 				/** The browser to print with; see `printPdf`. */
 				executablePath?: string;
 		  };

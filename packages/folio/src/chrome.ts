@@ -48,6 +48,21 @@ export interface Chrome {
 	 * read. `routes` gives each project its own address. `single` unless given.
 	 */
 	sections?: "routes" | "single";
+	/**
+	 * `false` leaves out the button that moves the projects between the side
+	 * and the top. With it a reader with a wide window chooses, starting from
+	 * `nav`, and the choice is remembered in their browser. There is none in
+	 * a narrow window, where the projects are across the top, or with
+	 * `nav: "none"`.
+	 */
+	navSwitch?: boolean;
+	/**
+	 * `false` leaves out the zoom. With it a reader shows the sheets larger
+	 * than the window they start fitted to, from the header's buttons or with
+	 * `+`, `-` and `0`, and drags a larger sheet to move over it. On a small
+	 * screen, where a sheet flows, there is none.
+	 */
+	zoom?: boolean;
 	/** Draws the header in place of the one built in, or `false` for none. */
 	header?: false | ((context: ChromeContext) => unknown);
 	/** Draws a footer under the sheets. None unless given. */

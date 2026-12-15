@@ -149,6 +149,29 @@ describe("chrome", async () => {
 		expect(markup).not.toContain("aria-current");
 	});
 
+	it("puts a button that moves the projects, or leaves it out", async () => {
+		const moved = await at(base, "/one");
+		expect(moved).toContain('class="folio-nav-switch"');
+		expect(moved).toContain('data-to="top"');
+
+		const fixed = await at({ ...base, chrome: { navSwitch: false } }, "/one");
+		expect(fixed).not.toContain('class="folio-nav-switch"');
+
+		const none = await at({ ...base, chrome: { nav: "none" } }, "/one");
+		expect(none).not.toContain('class="folio-nav-switch"');
+	});
+
+	it("puts a zoom beside the PDF's button, or leaves it out", async () => {
+		const zoomed = await at(base, "/one");
+		expect(zoomed).toContain('class="folio-zoom"');
+		expect(zoomed).toContain("100%");
+		expect(zoomed).not.toContain("folio-zoomed");
+
+		const fixed = await at({ ...base, chrome: { zoom: false } }, "/one");
+		expect(fixed).not.toContain('class="folio-zoom"');
+		expect(fixed).toContain('class="folio-pdf"');
+	});
+
 	it("takes the running line's two ends, or leaves it out", async () => {
 		const lined = await at(
 			{
